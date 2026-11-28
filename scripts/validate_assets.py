@@ -1,7 +1,7 @@
 """Validate SVG assets against the profile's safety, brand, motion and budget contract.
 
 Safety (checked on the *parsed* document, so entities and case tricks do not hide anything):
-- well-formed XML; no DOCTYPE / ENTITY declarations
+- well-formed XML; no DOCTYPE / ENTITY declarations, processing instructions or comments
 - every element is in the SVG namespace and on an allowlist (no script, foreignObject, image, use, set, ...)
 - no on* attributes; href only to local fragments; <animate> may only target points/opacity
 - in <style>: no backslash escapes, no @import, url() only to #fragments or data:font/woff2
@@ -86,6 +86,11 @@ def check(path: pathlib.Path) -> list[str]:
     text = raw.decode("utf-8")
     if re.search(r"<!(DOCTYPE|ENTITY)", text, re.I):
         return ["DOCTYPE/ENTITY declarations are not allowed"]
+    # the parser drops processing instructions and comments, so check the raw text
+    if "<?" in re.sub(r"^\s*<\?xml\s[^>]*\?>", "", text):  # only the XML declaration itself is allowed
+        errors.append("processing instructions are not allowed (e.g. xml-stylesheet)")
+    if "<!--" in text:
+        errors.append("comments are not allowed")
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as exc:

@@ -15,6 +15,7 @@ Guarantees
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import pathlib
@@ -28,7 +29,7 @@ os.environ["ME_FONTS_OFFLINE"] = "1"
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from lib import activity  # noqa: E402
+from lib import activity, fonts  # noqa: E402
 import validate_assets  # noqa: E402
 
 API = "https://api.github.com/graphql"
@@ -63,23 +64,28 @@ def fetch_calendar(login: str, token: str, attempts: int = 4) -> dict:
             "User-Agent": "profile-metrics-workflow", "Accept": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (fixed https host)
-                payload = json.loads(resp.read().decode("utf-8"))
+                raw = resp.read()
         except urllib.error.HTTPError as exc:
             wait = _retry_after(exc.headers, delay)
-            secondary = exc.code == 403 and exc.headers.get("x-ratelimit-remaining") == "0"
+            # primary limit (remaining == 0) or secondary limit (403 with Retry-After)
+            secondary = exc.code == 403 and ("retry-after" in exc.headers or exc.headers.get("x-ratelimit-remaining") == "0")
             if (exc.code in RETRYABLE or secondary) and attempt < attempts and wait <= 120:
                 print(f"GitHub API returned {exc.code}; retrying in {wait:.0f}s ({attempt}/{attempts})")
                 time.sleep(wait)
                 delay *= 2
                 continue
             raise FetchError(f"GitHub API returned HTTP {exc.code}") from None
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (OSError, http.client.HTTPException) as exc:  # URLError, timeouts, resets, incomplete reads
             if attempt < attempts:
                 print(f"network error ({exc.__class__.__name__}); retrying in {delay:.0f}s ({attempt}/{attempts})")
                 time.sleep(delay)
                 delay *= 2
                 continue
             raise FetchError("GitHub API unreachable") from None
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise FetchError("GitHub API returned a non-JSON response") from None
         if payload.get("errors"):
             raise FetchError("GraphQL errors: " + "; ".join(str(e.get("message", "?"))[:120] for e in payload["errors"]))
         try:
@@ -137,7 +143,7 @@ def main() -> int:
                 return 2
             calendar = fetch_calendar(args.login, token)
         files = render(calendar)
-    except (FetchError, activity.CalendarError) as exc:
+    except (FetchError, activity.CalendarError, fonts.FontUnavailable, ValueError, KeyError, TypeError) as exc:
         print(f"activity not updated: {exc}", file=sys.stderr)
         return 1
     check_and_write(files, pathlib.Path(args.out))

@@ -10,7 +10,6 @@ who prefer reduced motion. Builds are deterministic: running twice produces iden
 """
 from __future__ import annotations
 
-import argparse
 import pathlib
 import sys
 
@@ -34,8 +33,6 @@ COMPONENTS = {
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    args = ap.parse_args()
     pending = []  # render everything first; write only if every asset rendered
     for animated in (True, False):
         out = OUT[animated]

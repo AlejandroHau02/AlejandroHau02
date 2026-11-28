@@ -82,7 +82,7 @@ Readable minimum inside SVGs: **20 units** on 1280-wide canvases and **26 units*
 
 ## 5. Geometry and layout
 
-- Canvases: **1280** wide (desktop), **720** wide (mobile variants served by `<picture media="(max-width: 600px)">`).
+- Canvases: **1280** wide (desktop), **720** wide (mobile variants served by `<picture media="(max-width: 767px)">`).
 - Plate radius 22, outline 1.5 px `edge`.
 - Isometric 30° projection; one shared vertex model per block (`scripts/lib/geometry.py`). Faces never carry their own copies of a shared vertex, so morphs cannot crack.
 - Proportion 3 : 5 : 7 in the geometry and timing (prism dimensions, step groups, pauses between the hero cuts).
@@ -95,7 +95,10 @@ Depth comes from layers that do not move: faded pavement, cast shadow, face grad
 ## 7. Components
 
 Built by `python -I scripts/build_assets.py` into `assets/animations/` (animated) and `assets/static/` (resting frame for
-reduced motion); every asset has a 720-wide `-mobile` variant served through `<picture media="(max-width: 600px)">`.
+reduced motion); every asset has a 720-wide `-mobile` variant served through `<picture media="(max-width: 767px)">`.
+The static assets are built locally and committed. The build fetches font subsets from Google Fonts (cached in
+`.cache/`, not committed), so a rebuild on another machine may differ by bytes if upstream fonts change: review the
+diff and run `python -I scripts/validate_assets.py` and `python -I scripts/check_readme.py` before committing.
 
 | Component | Files | Notes |
 |---|---|---|

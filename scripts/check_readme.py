@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -16,9 +17,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 METRICS_URL = "https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/"
 METRICS_FILES = {"activity.svg", "activity-mobile.svg", "activity-static.svg", "activity-mobile-static.svg"}
 REQUIRED_MEDIA = [
-    "(max-width: 600px) and (prefers-reduced-motion: reduce)",
+    "(max-width: 767px) and (prefers-reduced-motion: reduce)",
     "(prefers-reduced-motion: reduce)",
-    "(max-width: 600px)",
+    "(max-width: 767px)",
 ]
 
 
@@ -27,7 +28,12 @@ def main(argv: list[str]) -> int:
     path = pathlib.Path(args[0]) if args else ROOT / "README.md"
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
-    refs = re.findall(r'(?:src|srcset)="([^"]+)"', text)
+    refs = (re.findall(r"""(?:src|srcset)=["']([^"']+)["']""", text)  # HTML attributes, either quote
+            + re.findall(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)", text))          # Markdown images
+    try:  # exact-case existence, as GitHub serves it (the local filesystem may be case-insensitive)
+        tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines())
+    except (OSError, subprocess.CalledProcessError):
+        tracked = None
     for ref in refs:
         if ref.startswith(METRICS_URL):
             if ref[len(METRICS_URL):] not in METRICS_FILES:
@@ -41,8 +47,8 @@ def main(argv: list[str]) -> int:
                     errors.append(f"metrics file unreachable ({exc}): {ref}")
         elif re.match(r"^[a-z]+:", ref, re.I) or ref.startswith("//"):
             errors.append(f"external reference {ref}")
-        elif not (ROOT / ref).is_file():
-            errors.append(f"missing file {ref}")
+        elif not (ROOT / ref).is_file() or (tracked is not None and ref not in tracked):
+            errors.append(f"missing or untracked file (exact case) {ref}")
     for img in re.findall(r"<img\b[^>]*>", text):
         if 'alt="' not in img:
             errors.append(f"<img> without alt: {img[:60]}")

@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   activity:
+    # only the default branch publishes (a manual run on any other branch is skipped)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -55,12 +57,20 @@ jobs:
           git init -q
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           remote="https://github.com/${REPO}.git"
-          if git -c http.extraheader="$auth" fetch -q --depth=1 "$remote" metrics; then
-            git checkout -q FETCH_HEAD
+          # token via environment, scoped to github.com; never on the command line
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          # fully qualified ref: this job can only ever read or write refs/heads/metrics
+          if git ls-remote --exit-code --heads "$remote" refs/heads/metrics > /dev/null; then
             had_branch=1
+            git fetch -q --depth=1 "$remote" refs/heads/metrics
+            git checkout -q FETCH_HEAD
+            git rm -rqf --cached . && git clean -fdxq   # start from an empty tree; keep HEAD for comparison
           else
+            rc=$?
+            if [ "$rc" -ne 2 ]; then echo "cannot read the metrics branch (git exit $rc)"; exit 1; fi
             echo "metrics branch does not exist yet; it will be created"
             had_branch=0
           fi
@@ -72,11 +82,11 @@ jobs:
           This branch is rewritten automatically and holds a single commit; do not edit it by hand.
           EOF
           git add -A
-          if [ "$had_branch" = 1 ] && git diff --cached --quiet; then
+          if [ "$had_branch" = 1 ] && git diff --cached --quiet HEAD; then
             echo "plates unchanged; nothing to publish"
             exit 0
           fi
           git checkout -q --orphan publish
           git commit -q -m "metrics: activity plates $(date -u +%Y-%m-%d)"
-          git -c http.extraheader="$auth" push -q --force "$remote" publish:metrics
-          echo "published $(git rev-parse --short HEAD) to metrics"
+          git push -q --force "$remote" publish:refs/heads/metrics
+          echo "published $(git rev-parse --short HEAD) to refs/heads/metrics"

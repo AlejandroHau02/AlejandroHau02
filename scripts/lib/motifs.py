@@ -186,23 +186,6 @@ def three_dots(svg: Svg, x: float, y: float, *, r: float = 3.2, gap: float = 11,
         svg.add(f'<circle{ca} cx="{fmt(px)}" cy="{fmt(py)}" r="{fmt(r)}" fill="{fill}"/>')
 
 
-def ruler(svg: Svg, x0: float, x1: float, y: float, *, marks=(3, 5, 7), cls: str = "nc") -> None:
-    """Proportion ruler split 3:5:7 with minor ticks; a quiet structural signature."""
-    total = sum(marks)
-    unit = (x1 - x0) / total
-    out = [f'<g class="{cls}" stroke="{c("steel")}" stroke-width="1">',
-           f'<line x1="{fmt(x0)}" y1="{fmt(y)}" x2="{fmt(x1)}" y2="{fmt(y)}"/>']
-    for k in range(total + 1):
-        hgt = 5 if k not in (0, marks[0], marks[0] + marks[1], total) else 12
-        out.append(f'<line x1="{fmt(x0 + k * unit)}" y1="{fmt(y)}" x2="{fmt(x0 + k * unit)}" y2="{fmt(y + hgt)}"/>')
-    out.append("</g>")
-    svg.add("".join(out))
-    acc = 0
-    for m in marks:
-        svg.text(x0 + (acc + m / 2) * unit, y + 30, f"{m:02d}", role="mono", weight=500, size=20, fill=c("mutedSteel"), anchor="middle", cls=cls)
-        acc += m
-
-
 def dim(svg: Svg, p, q, label: str, *, off: float = 18, size: int = 20, cls: str | None = None) -> None:
     """Technical dimension line with end ticks and a centred mono label."""
     (x1, y1), (x2, y2) = p, q

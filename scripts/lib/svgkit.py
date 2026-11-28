@@ -142,9 +142,3 @@ class Svg:
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">\n'
             f'<title id="t">{escape(self.title)}</title><desc id="d">{escape(self.desc)}</desc>\n'
             f"<style>{style}</style>\n<defs>{''.join(self.defs)}</defs>\n" + "\n".join(self.body) + "\n</svg>\n")
-
-    def save(self, path) -> int:
-        data = self.render()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(data, encoding="utf-8", newline="\n")
-        return len(data.encode())

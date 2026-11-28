@@ -2,7 +2,7 @@
 
 Motion: a reading line crosses the year (calendar and monthly bars) with a faint trailing band; each monthly
 total brightens as it is read. Cell colours never change, so the data reads the same at every frame.
-Used by the Phase-3 build (snapshot) and by the scheduled generator (Phase 5)."""
+Built by scripts/generate_activity.py (daily workflow, see docs/AUTOMATION.md)."""
 from __future__ import annotations
 
 import datetime
@@ -40,7 +40,10 @@ def validate(calendar: dict) -> None:
         for d in days:
             if not isinstance(d, dict) or not DATE.match(str(d.get("date", ""))):
                 raise CalendarError(f"bad date {d!r:.60}")
-            datetime.date.fromisoformat(d["date"])
+            try:
+                datetime.date.fromisoformat(d["date"])
+            except ValueError:
+                raise CalendarError(f"impossible date {d['date']!r}") from None
             n = d.get("contributionCount")
             if not isinstance(n, int) or isinstance(n, bool) or n < 0 or n > 100000:
                 raise CalendarError(f"bad count {n!r}")
@@ -136,7 +139,12 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
     lx = gx + grid_w - 5 * step + 12
     for k in range(5):
         lo, hi = sm["bounds"].get(k, (0, 0))
-        lab = "0" if k == 0 else (f"{lo}" if lo == hi else (f"{lo}+" if k == 4 else f"{lo}–{hi}"))
+        if k == 0:
+            lab = "0"
+        elif k not in sm["bounds"]:
+            lab = "–"  # no day reached this level in the window
+        else:
+            lab = f"{lo}" if lo == hi else (f"{lo}+" if k == 4 else f"{lo}–{hi}")
         svg.add(f'<rect x="{fmt(lx + k * step)}" y="{ly}" width="{cell}" height="{cell}" rx="3" {_fill(k)}/>')
         svg.text(lx + k * step + cell + 6, ly + cell - 2, lab, role="mono", weight=400, size=lsize, fill=c("mutedSteel"))
 
@@ -147,10 +155,11 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
     t0, t1 = SCAN
     for k, key in enumerate(keys):
         v = sm["months"][key]
-        hgt = 4 + 96 * v / peak
+        hgt = 4 + 96 * v / peak if v else 0  # a month without contributions draws no bar
         x = gx + k * slot + slot * .2
         lvl = 4 if v == peak else 3 if v >= peak * .4 else 2 if v >= peak * .1 else 1
-        svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(slot * .6)}" height="{fmt(hgt)}" {_fill(lvl)}/>')
+        if v:
+            svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(slot * .6)}" height="{fmt(hgt)}" {_fill(lvl)}/>')
         t_read = t0 + (t1 - t0) * ((x + slot * .3 - gx) / grid_w)
         kk = keyframes(svg, [(0, f"fill:{c('silver')}", None), (t_read - .1, f"fill:{c('silver')}", "out"), (t_read + .15, f"fill:{c('platinum')}", None),
                              (t_read + .7, f"fill:{c('platinum')}", "drift"), (t_read + 1.4, f"fill:{c('silver')}", None), (DUR, f"fill:{c('silver')}", None)], DUR)
