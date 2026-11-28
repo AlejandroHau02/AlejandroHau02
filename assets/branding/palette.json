@@ -1,6 +1,6 @@
 {
   "name": "Midnight Engineering",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "color": {
     "midnight": "#080B14",
     "deepNavy": "#101827",
@@ -16,7 +16,8 @@
     "mutedSteel": "#76839D"
   },
   "derived": {
-    "edge": "Plate outline between steel and mutedSteel. Chosen to keep >= 3:1 against both GitHub canvases (light #FFFFFF and dark #0D1117)."
+    "edge": "Plate outline between steel and mutedSteel. Chosen to keep >= 3:1 against both GitHub canvases (light #FFFFFF and dark #0D1117).",
+    "contributionScale": "Single blue ramp with increasing luminance; violet stays reserved for identity and the AI path."
   },
   "role": {
     "plate": "midnight",
@@ -32,21 +33,70 @@
     "identity": "deepViolet",
     "identityLight": "digitalViolet"
   },
-  "contributionScale": ["deepNavy", "steel", "deepViolet", "electricBlue", "iceBlue"],
+  "contributionScale": [
+    [
+      "deepNavy",
+      1
+    ],
+    [
+      "electricBlue",
+      0.3
+    ],
+    [
+      "electricBlue",
+      0.6
+    ],
+    [
+      "electricBlue",
+      1
+    ],
+    [
+      "iceBlue",
+      1
+    ]
+  ],
   "githubCanvas": {
     "light": "#FFFFFF",
     "dark": "#0D1117",
     "darkDimmed": "#212830"
   },
   "type": {
-    "display": { "family": "Space Grotesk", "weights": [500, 600] },
-    "body": { "family": "Inter", "weights": [400, 500] },
-    "mono": { "family": "JetBrains Mono", "weights": [400, 500] },
-    "minReadableUnits": { "desktopCanvas1280": 20, "mobileCanvas720": 26 }
+    "display": {
+      "family": "Space Grotesk",
+      "weights": [
+        500,
+        600
+      ]
+    },
+    "body": {
+      "family": "Inter",
+      "weights": [
+        400,
+        500
+      ]
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "weights": [
+        400,
+        500
+      ]
+    },
+    "minReadableUnits": {
+      "desktopCanvas1280": 20,
+      "mobileCanvas720": 26
+    }
   },
   "motion": {
-    "beats": [3, 5, 7],
-    "cycles": [21, 35],
+    "beats": [
+      3,
+      5,
+      7
+    ],
+    "cycles": [
+      21,
+      35
+    ],
     "easing": {
       "chisel": "0.7 0 0.2 1",
       "settle": "0.2 0.8 0.2 1",
@@ -55,9 +105,16 @@
     "maxAnimatedNodesPerAsset": 40
   },
   "geometry": {
-    "proportions": [3, 5, 7],
+    "proportions": [
+      3,
+      5,
+      7
+    ],
     "projection": "isometric-30",
-    "canvas": { "desktopWidth": 1280, "mobileWidth": 720 },
+    "canvas": {
+      "desktopWidth": 1280,
+      "mobileWidth": 720
+    },
     "plateRadius": 22
   }
 }

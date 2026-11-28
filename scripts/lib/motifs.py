@@ -120,7 +120,7 @@ def pavement(svg: Svg, view: View, *, span: int = 5, tile: float = 0.5, center=(
 
 def light(svg: Svg, x: float, y: float, *, r: float = 5, orbits=(38, 62), tilt: float = -18, glow_std: float = 9) -> None:
     gid = svg.glow(glow_std)
-    halo = svg.radial([(0, c("iceBlue"), 0.32), (0.4, c("electricBlue"), 0.10), (1, c("midnight"), 0)])
+    halo = svg.radial([(0, c("iceBlue"), 0.22), (0.4, c("electricBlue"), 0.07), (1, c("midnight"), 0)])
     svg.add(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{fmt(r * 16)}" fill="url(#{halo})"/>')
     for k, rad in enumerate(orbits):
         dash = "" if k == 0 else ' stroke-dasharray="2 7"'

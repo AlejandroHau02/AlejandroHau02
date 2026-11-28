@@ -20,10 +20,10 @@ and filters must never sit on animated layers.
 | T1 | Hero — The Ashlar | Construction lines draw (3 s) → chisel passes remove material in 3, 5, 7 cuts (vertex morph rough → hewn → true, 7 s) → light arrives on the top face, compass arc closes (3 s) → hold. Idle: a light pulse travels the specular edge every 21 s. | Intro 13 s once, idle 21 s |
 | T2 | System flow — Build | Request pulses travel the request path; one async pulse branches to queue → AI orchestrator → model APIs and returns. Staggered so at most 3 pulses are visible. | 21 s |
 | T2 | Blueprint — Design | Axes → hidden edges (dashed) → visible edges → dimensions 7, 5, 3 → compass arc; hold; fade construction to 30 % and redraw. | 35 s |
-| T2 | Philosophy — Knowledge into action | Steps light up in groups 3 → 5 → 7 (an edge highlight climbs), the trajectory reaches the light, orbits keep a slow drift. | 35 s (orbits 35/56 s) |
-| T3 | Identity strip | Vertical ticker through the 7 focus terms; 3 s on each term, 0.6 s transition. | 7 × 3 s = 21 s |
-| T3 | Activity — Refine | Energy sweep: a translucent band (≤ 16 % opacity) crosses the calendar left → right; cells never change colour. Monthly bars do not move. | 21 s (sweep 5 s) |
-| T3 | Signature | Monogram strokes draw (A legs, arc, H, square mark) then ∴ appear one by one; long hold. | 21 s (draw 3 s) |
+| T2 | Philosophy — Knowledge into action | Steps light up group by group (Design → Build → Refine), the trajectory reaches the light, then everything holds. Orbits turn only during the climb (≥ 40 % of the cycle is still). | 35 s |
+| T3 | Identity strip | Vertical ticker through the 7 focus terms; 3 s on each term, 0.6 s transition. **Starts after the hero intro (13 s delay)** so the first viewport has one protagonist. | 7 × 3 s = 21 s |
+| T3 | Activity | Energy sweep: a translucent band (≤ 16 % opacity) crosses the calendar left → right; cells never change colour. Monthly bars do not move. | 21 s (sweep 5 s) |
+| T3 | Signature | Monogram strokes draw (A legs, arc, H, square mark) then ∴ appear one by one; long hold. Kept as a long cycle (approved) because a one-shot animation at the bottom of the page would already be finished when the reader arrives (Phase 1, T09). | 21 s (draw 3 s, hold 18 s) |
 | T4 | Divider | One point travels the hairline. | 35 s |
 
 ## 3. Easing
@@ -45,12 +45,15 @@ and filters must never sit on animated layers.
 
 | Asset | Static frame |
 |---|---|
-| Hero | True stone, compass arc closed, light on the top face |
-| System flow | Pulses frozen at mid-path on the three main edges |
+| Hero | True stone inside the grained rough block, compass arc closed, light on the top face |
+| Identity strip | First term large, next term quiet below; no motion |
+| System flow | Pulses frozen at mid-path on the main edges |
 | Blueprint | Complete drawing with dimensions |
 | Philosophy | All steps lit; light with orbits |
 | Activity | Calendar without sweep |
 | Signature | Complete monogram with ∴ |
+
+The Phase-2 sketches are these static frames; Phase 3 builds the motion on top of them without changing composition.
 
 ## 6. Performance budget
 

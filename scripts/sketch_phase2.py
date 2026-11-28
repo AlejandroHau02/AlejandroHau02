@@ -40,47 +40,63 @@ def eyebrow(svg, x, y, label, *, size=20, cls=None):
 # ----------------------------------------------------------------------------------------------
 # HERO A — "Ashlar & Light": asymmetric split, identity and symbol in balance (1280 x 560)
 # ----------------------------------------------------------------------------------------------
+def maker_mark(svg, x, y, scale=0.2):
+    """Small AH∴ monogram used as the maker's mark instead of a theme name."""
+    monogram(svg, x, y, scale, stroke=max(1.4, 7 * scale))
+
+
+def name_with_points(svg, x, y, size, *, mobile=False):
+    svg.text(x, y, NAME, role="display", weight=600, size=size, fill=c("platinum"), ls=-1.5 if not mobile else -1)
+    three_dots(svg, x + size * 0.517 * len(NAME) + size * 0.16, y - size * 0.02, r=size * 0.045, gap=size * 0.15)
+
+
 def hero_a(mobile=False):
     W, H = (720, 980) if mobile else (1280, 560)
-    svg = Svg(W, H, f"{NAME} — {ROLE}", "A polished cube stands on a faint mosaic floor beside the outline of the rough stone it was cut from; a compass opens from a point of light.")
+    svg = Svg(W, H, f"{NAME} — {ROLE}",
+              "A true stone stands inside the grained outline of the rough block it was cut from, on a faint mosaic floor; a compass measures its top edge and a point of light shines beyond.")
     svg.plate()
-    if not mobile:
-        ruler(svg, 72, W - 72, 40)
-    cx, cy, s = ((360, 330, 150) if mobile else (968, 318, 150))
+    cx, cy, s = ((360, 340, 150) if mobile else (950, 318, 150))
     view = View(cx, cy, s)
-    pavement(svg, View(cx, cy, s), span=6, tile=0.5, center=(0.5, 0.5), fade_r=0.42, opacity=0.6)
+    grain = svg.grain(0.65, seed=11)
+    pavement(svg, view, span=6, tile=0.5, fade_r=0.42, opacity=0.6)
     shadow(svg, view, toward=(-0.1, 0.85), opacity=0.5)
     for corner in ((0, 0, 1), (1, 0, 1), (1, 0, 0)):
-        p = Block(1, 1, 1).corner2d(corner, view)
-        svg.add(f'<line x1="{fmt(p[0])}" y1="{fmt(p[1] + 40)}" x2="{fmt(p[0])}" y2="{fmt(p[1] - s - 70)}" stroke="{c("steel")}" stroke-dasharray="1 6" class="nc"/>')
-    ashlar(svg, View(cx, cy + 6, s * 1.16), Block(1, 1, 1, n=3).roughen(1.0), finish="ghost", translate=(-0.07, 0, -0.07))
+        q = Block(1, 1, 1).corner2d(corner, view)
+        svg.add(f'<line x1="{fmt(q[0])}" y1="{fmt(q[1] + 40)}" x2="{fmt(q[0])}" y2="{fmt(q[1] - s - 60)}" stroke="{c("steel")}" stroke-dasharray="1 6" class="nc"/>')
+    rough_view = View(cx, cy + 6, s * 1.17)
+    rough = Block(1, 1, 1, n=3).roughen(0.85, seed=357)
+    svg.add('<g opacity=".32">')
+    ashlar(svg, rough_view, rough, finish="rough", grain_id=grain, translate=(-0.07, 0, -0.07))
+    svg.add("</g>")
+    ashlar(svg, rough_view, rough, finish="ghost", translate=(-0.07, 0, -0.07))
     square(svg, view, (1.22, 1.22), 0.95, 0.07)
     ashlar(svg, view, Block(1, 1, 1, n=3), finish="true")
-    lx, ly = ((600, 96) if mobile else (1168, 96))
-    tip = Block(1, 1, 1).corner2d((1, 1, 0), view)
-    leg = math.hypot(tip[0] - lx, tip[1] - ly)
-    a1 = math.degrees(math.atan2(tip[1] - ly, tip[0] - lx))
-    compass(svg, (lx, ly), leg, a1, a1 - 34, opacity=0.55)
+    # compass measuring the top-left edge; hinge up-left, away from the light
+    a = Block(1, 1, 1).corner2d((0, 1, 1), view)
+    b = Block(1, 1, 1).corner2d((0, 1, 0), view)
+    hinge = ((a[0] + b[0]) / 2 - 130, min(a[1], b[1]) - 95)
+    leg = math.hypot(a[0] - hinge[0], a[1] - hinge[1])
+    compass(svg, hinge, leg, math.degrees(math.atan2(a[1] - hinge[1], a[0] - hinge[0])),
+            math.degrees(math.atan2(b[1] - hinge[1], b[0] - hinge[0])), opacity=.6)
+    lx, ly = ((610, 104) if mobile else (1176, 98))
     light(svg, lx, ly)
     if mobile:
-        tx, y0 = 48, 640
-        eyebrow(svg, tx, y0, "MIDNIGHT ENGINEERING", size=24)
-        svg.text(tx - 4, y0 + 96, NAME, role="display", weight=600, size=84, fill=c("platinum"), ls=-1)
-        svg.text(tx, y0 + 152, ROLE, role="body", weight=400, size=32, fill=c("silver"))
-        svg.add(f'<line x1="{tx}" y1="{y0 + 196}" x2="{W - 48}" y2="{y0 + 196}" stroke="{c("steel")}"/>')
-        svg.spans(tx, y0 + 250, MOTTO, role="mono", weight=500, size=28, ls=2)
+        tx, y0 = 48, 650
+        maker_mark(svg, tx, y0 - 26, 0.26)
+        name_with_points(svg, tx - 3, y0 + 84, 82, mobile=True)
+        svg.text(tx, y0 + 142, ROLE, role="body", weight=400, size=32, fill=c("silver"))
+        svg.add(f'<line x1="{tx}" y1="{y0 + 186}" x2="{W - 48}" y2="{y0 + 186}" stroke="{c("steel")}"/>')
+        svg.spans(tx, y0 + 244, MOTTO, role="mono", weight=500, size=30, ls=2)
     else:
         tx = 72
-        eyebrow(svg, tx, 150, "MIDNIGHT ENGINEERING")
-        svg.text(tx - 4, 262, NAME, role="display", weight=600, size=92, fill=c("platinum"), ls=-1.5)
-        svg.text(tx, 318, ROLE, role="body", weight=400, size=32, fill=c("silver"))
-        svg.add(f'<line x1="{tx}" y1="{372}" x2="{560}" y2="{372}" stroke="{c("steel")}"/>')
-        three_dots(svg, 580, 378, r=3, gap=10)
-        svg.spans(tx, 430, MOTTO, role="mono", weight=500, size=24, ls=2)
+        maker_mark(svg, tx, 104, 0.2)
+        name_with_points(svg, tx - 4, 250, 90)
+        svg.text(tx, 308, ROLE, role="body", weight=400, size=32, fill=c("silver"))
+        svg.add(f'<line x1="{tx}" y1="362" x2="560" y2="362" stroke="{c("steel")}"/>')
+        svg.spans(tx, 420, MOTTO, role="mono", weight=500, size=26, ls=2)
     save(svg, "hero-a-mobile" if mobile else "hero-a")
 
 
-# ----------------------------------------------------------------------------------------------
 # HERO B — "Drawing Sheet": narrative evolution on a technical sheet (1280 x 460)
 # ----------------------------------------------------------------------------------------------
 def sheet_frame(svg, W, H, cols, rows):
@@ -101,7 +117,7 @@ def stepped_stones(svg, origin, s, grain, labels=True, label_size=20):
     """Three stones on slabs of height 3:5:7 — rough, hewn, true — rising toward the light."""
     tops = []
     x0, y0 = origin
-    for k, (rough, slab, label) in enumerate([(1.0, .3, "I · ROUGH"), (.28, .5, "II · HEWN"), (0.0, .7, "III · TRUE")]):
+    for k, (rough, slab, label) in enumerate([(.8, .3, "ROUGH"), (.3, .5, "HEWN"), (0.0, .7, "TRUE")]):
         view = View(x0 + k * s * 2.7, y0 - k * s * 0.55, s)
         ashlar(svg, view, Block(1.5, slab, 1.5, n=1), finish="wire", translate=(-0.25, -slab, -0.25), edge_opacity=.35)
         stone = Block(1, 1, 1, n=3).roughen(rough, seed=357 + k) if rough else Block(1, 1, 1, n=3)
@@ -113,19 +129,18 @@ def stepped_stones(svg, origin, s, grain, labels=True, label_size=20):
             svg.text(base[0], base[1] + 40, label, role="mono", weight=500, size=label_size, fill=c("silver"), anchor="middle", ls=2)
             p = Block(1.5, slab, 1.5).corner2d((1, 0, 0), view, (-0.25, -slab, -0.25))
             q = Block(1.5, slab, 1.5).corner2d((1, 1, 0), view, (-0.25, -slab, -0.25))
-            dim(svg, p, q, str(int(slab * 10)), off=-22, size=18, cls="nc")
     return tops
 
 
 def hero_b(mobile=False):
     W, H = (720, 1000) if mobile else (1280, 460)
-    svg = Svg(W, H, f"{NAME} — {ROLE}", "A technical drawing sheet: three stones on steps of height 3, 5 and 7 progress from rough to true, rising toward a point of light.")
+    svg = Svg(W, H, f"{NAME} — {ROLE}", "A technical drawing sheet: three stones on rising plinths progress from rough to hewn to true, toward a point of light.")
     svg.plate()
     sheet_frame(svg, W, H, 4 if mobile else 8, 4 if mobile else 3)
     grain = svg.grain(0.55)
     lx, ly = ((590, 140) if mobile else (1150, 108))
     if mobile:
-        tops = stepped_stones(svg, (150, 560), 74, grain, label_size=22)
+        tops = stepped_stones(svg, (150, 520), 84, grain, label_size=26)
     else:
         tops = stepped_stones(svg, (160, 276), 70, grain)
     path = [tops[0], tops[1], tops[2], (lx, ly)]
@@ -141,11 +156,8 @@ def hero_b(mobile=False):
     svg.text(bx + 18, by + bh * .5 - 22, NAME, role="display", weight=600, size=48 if mobile else 44, fill=c("platinum"), ls=-0.5)
     svg.text(bx + 18, by + bh * .5 + 30, ROLE.upper(), role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), ls=0.5)
     svg.spans(bx + 18, by + bh - 14, MOTTO, role="mono", weight=500, size=22 if mobile else 20, ls=1)
-    svg.text(bx + bw - 16, by + 34, "SHEET 01 · 3:5:7", role="mono", weight=400, size=22 if mobile else 20, fill=c("mutedSteel"), anchor="end")
-    if not mobile:
-        svg.text(60, 96, "MIDNIGHT ENGINEERING", role="mono", weight=500, size=20, fill=c("iceBlue"), ls=3)
-    else:
-        svg.text(60, 110, "MIDNIGHT ENGINEERING", role="mono", weight=500, size=24, fill=c("iceBlue"), ls=3)
+    svg.text(bx + bw - 16, by + 34, "SHEET 01", role="mono", weight=400, size=22 if mobile else 20, fill=c("mutedSteel"), anchor="end")
+    maker_mark(svg, 60, 70 if not mobile else 84, 0.2 if not mobile else 0.26)
     save(svg, "hero-b-mobile" if mobile else "hero-b")
 
 
@@ -165,19 +177,15 @@ def hero_c(mobile=False):
     ly = (150 if mobile else 64)
     svg.add(f'<line x1="{fmt(top[0])}" y1="{fmt(ly + 20)}" x2="{fmt(top[0])}" y2="{fmt(top[1])}" stroke="{c("iceBlue")}" stroke-opacity=".55" stroke-dasharray="2 7" stroke-linecap="round"/>')
     light(svg, top[0], ly, orbits=(44, 74))
-    a = Block(1, 1, 1).corner2d((0, 1, 1), view)
-    b = Block(1, 1, 1).corner2d((1, 1, 0), view)
-    compass(svg, (top[0], ly), math.hypot(a[0] - top[0], a[1] - ly), math.degrees(math.atan2(a[1] - ly, a[0] - top[0])),
-            math.degrees(math.atan2(b[1] - ly, b[0] - top[0])), opacity=.4)
     if mobile:
         svg.text(44, 360, "Alejandro", role="display", weight=600, size=124, fill=c("platinum"), ls=-3)
         svg.text(44, 490, "Hau", role="display", weight=600, size=124, fill=c("platinum"), ls=-3)
         three_dots(svg, 290, 488, r=6, gap=20)
         svg.text(48, 560, ROLE, role="body", weight=400, size=32, fill=c("silver"))
         svg.spans(48, 616, MOTTO, role="mono", weight=500, size=28, ls=2)
-        svg.text(48, 220, "MIDNIGHT ENGINEERING", role="mono", weight=500, size=24, fill=c("iceBlue"), ls=3)
+        maker_mark(svg, 48, 190, 0.26)
     else:
-        svg.text(60, 112, "MIDNIGHT ENGINEERING", role="mono", weight=500, size=20, fill=c("iceBlue"), ls=3)
+        maker_mark(svg, 60, 84, 0.2)
         svg.text(52, 282, "Alejandro", role="display", weight=600, size=150, fill=c("platinum"), ls=-4)
         svg.text(52, 430, "Hau", role="display", weight=600, size=150, fill=c("platinum"), ls=-4)
         three_dots(svg, 352, 427, r=7, gap=24)
@@ -189,19 +197,23 @@ def hero_c(mobile=False):
 # ----------------------------------------------------------------------------------------------
 # README components
 # ----------------------------------------------------------------------------------------------
-def identity_strip():
-    W, H = 1280, 210
+def identity_strip(mobile=False):
+    W, H = (720, 250) if mobile else (1280, 210)
     svg = Svg(W, H, "Engineering focus", "Kinetic list of specialties: " + ", ".join(FOCUS) + ".")
     svg.plate()
+    if mobile:
+        svg.text(48, 62, "FOCUS", role="mono", weight=500, size=24, fill=c("iceBlue"), ls=3)
+        svg.add(f'<line x1="48" y1="146" x2="48" y2="176" stroke="{c("iceBlue")}" stroke-width="4"/>')
+        svg.text(70, 172, FOCUS[1], role="display", weight=500, size=44, fill=c("platinum"), ls=-0.5)
+        svg.text(70, 222, FOCUS[2], role="display", weight=500, size=28, fill=c("mutedSteel"), opacity=.6)
+        save(svg, "identity-strip-mobile")
+        return
     svg.text(56, 113, "FOCUS", role="mono", weight=500, size=20, fill=c("iceBlue"), ls=3, cls="nc")
     svg.add(f'<line x1="160" y1="36" x2="160" y2="{H - 36}" stroke="{c("steel")}" class="nc"/>')
     svg.add(f'<line x1="186" y1="96" x2="186" y2="122" stroke="{c("iceBlue")}" stroke-width="3"/>')
     svg.text(204, 62, FOCUS[0], role="display", weight=500, size=28, fill=c("mutedSteel"), opacity=.55)
-    svg.text(204, 128, FOCUS[1], role="display", weight=500, size=58, fill=c("platinum"), ls=-1)
+    svg.text(204, 128, FOCUS[1], role="display", weight=500, size=52, fill=c("platinum"), ls=-1)
     svg.text(204, 178, FOCUS[2], role="display", weight=500, size=28, fill=c("mutedSteel"), opacity=.55)
-    svg.text(W - 60, 113, "02 / 07", role="mono", weight=500, size=22, fill=c("silver"), anchor="end", cls="nc")
-    svg.add(f'<g class="nc"><line x1="{W - 200}" y1="132" x2="{W - 60}" y2="132" stroke="{c("steel")}"/>'
-            f'<line x1="{W - 200}" y1="132" x2="{W - 160}" y2="132" stroke="{c("iceBlue")}" stroke-width="2"/></g>')
     save(svg, "identity-strip")
 
 
@@ -215,25 +227,33 @@ def divider():
     save(svg, "divider")
 
 
-def blueprint():
-    W, H = 1280, 600
+def blueprint(mobile=False):
+    W, H = (720, 820) if mobile else (1280, 600)
     svg = Svg(W, H, "Design — blueprint of a 3:5:7 prism", "Isometric construction drawing of a prism with proportions 7 by 5 by 3, with dimension lines, hidden edges, a compass arc and a right-angle mark.")
     svg.plate()
     grid = "".join(f'<line x1="{x}" y1="30" x2="{x}" y2="{H - 30}"/>' for x in range(80, W - 40, 40)) + \
            "".join(f'<line x1="30" y1="{y}" x2="{W - 30}" y2="{y}"/>' for y in range(40, H - 30, 40))
     svg.add(f'<g stroke="{c("deepNavy")}" stroke-width="1">{grid}</g>')
-    eyebrow(svg, 56, 76, "01 — DESIGN")
-    svg.text(56, 122, "Model the structure before writing the code.", role="body", weight=400, size=28, fill=c("silver"))
-    s = 40
-    view = View(760, 330, s)
+    if mobile:
+        eyebrow(svg, 48, 76, "CONSTRUCTION DRAWING", size=26)
+        svg.text(48, 130, "Model the structure", role="body", weight=400, size=34, fill=c("silver"))
+        svg.text(48, 174, "before writing the code.", role="body", weight=400, size=34, fill=c("silver"))
+        s = 34
+        view = View(390, 520, s)
+    else:
+        eyebrow(svg, 56, 76, "CONSTRUCTION DRAWING")
+        svg.text(56, 122, "Model the structure before writing the code.", role="body", weight=400, size=28, fill=c("silver"))
+        s = 40
+        view = View(760, 330, s)
     prism = Block(7, 5, 3, n=1)
     faces = prism.faces2d(view)
     for f, col in (("left", c("deepNavy")), ("right", c("darkSlate")), ("top", c("steel"))):
         svg.add(f'<polygon points="{pts(faces[f])}" fill="{col}" opacity=".45"/>')
     ashlar(svg, view, prism, finish="wire", edge_opacity=.9)
-    dim(svg, prism.corner2d((0, 0, 1), view), prism.corner2d((1, 0, 1), view), "7", off=30, size=24)
-    dim(svg, prism.corner2d((1, 0, 1), view), prism.corner2d((1, 0, 0), view), "3", off=30, size=24)
-    dim(svg, prism.corner2d((1, 0, 0), view), prism.corner2d((1, 1, 0), view), "5", off=-34, size=24)
+    ds = 30 if mobile else 24
+    dim(svg, prism.corner2d((0, 0, 1), view), prism.corner2d((1, 0, 1), view), "7", off=30, size=ds)
+    dim(svg, prism.corner2d((1, 0, 1), view), prism.corner2d((1, 0, 0), view), "3", off=30, size=ds)
+    dim(svg, prism.corner2d((1, 0, 0), view), prism.corner2d((1, 1, 0), view), "5", off=-34, size=ds)
     tl = prism.corner2d((0, 1, 1), view)
     tr = prism.corner2d((1, 1, 0), view)
     hinge = ((tl[0] + tr[0]) / 2 + 40, min(tl[1], tr[1]) - 150)
@@ -241,11 +261,14 @@ def blueprint():
             math.degrees(math.atan2(tr[1] - hinge[1], tr[0] - hinge[0])), opacity=.55)
     fc = prism.corner2d((1, 0, 1), view)
     svg.add(f'<polyline points="{pts([(fc[0] - 22, fc[1] - 12.7), (fc[0] - 22, fc[1] - 34.7), (fc[0], fc[1] - 22)])}" fill="none" stroke="{c("digitalViolet")}" stroke-width="1.2"/>')
+    if mobile:
+        save(svg, "blueprint-mobile")
+        return
     ox, oy = 120, 500
     for (dx, dy, lab) in ((COS := math.cos(math.pi / 6)) * 48, 24, "x"), (-COS * 48, 24, "z"), (0, -48, "y"):
         svg.add(f'<line x1="{ox}" y1="{oy}" x2="{fmt(ox + dx)}" y2="{fmt(oy + dy)}" stroke="{c("mutedSteel")}" stroke-width="1.2"/>')
         svg.text(ox + dx * 1.35, oy + dy * 1.35 + 7, lab, role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="middle", cls="nc")
-    for k, line in enumerate(["PROPORTION  3 : 5 : 7", "PROJECTION  ISO 30°", "SHEET       01 / DESIGN"]):
+    for k, line in enumerate(["PROPORTION  3 : 5 : 7", "PROJECTION  ISO 30°", "VIEW        HIDDEN EDGES DASHED"]):
         svg.text(W - 56, 180 + k * 30, line, role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="end", cls="nc")
     save(svg, "blueprint")
 
@@ -281,46 +304,58 @@ def wire(svg, points, color, *, pulse=None, dashed=False):
         svg.add(f'<circle cx="{fmt(px)}" cy="{fmt(py)}" r="5" fill="{color}"/><circle cx="{fmt(px)}" cy="{fmt(py)}" r="11" fill="{color}" opacity=".18"/>')
 
 
+def arrow_marker(svg):
+    mid = svg.uid("ar")
+    svg.defs.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+                    f'<path d="M0 1 L9 5 L0 9" fill="none" stroke="{c("mutedSteel")}" stroke-width="1.6"/></marker>')
+    return mid
+
+
 def system_flow(mobile=False):
-    if mobile:
-        W, H = 720, 1300
-    else:
-        W, H = 1280, 660
-    svg = Svg(W, H, "Build — reference system flow",
-              "Requests flow from client through gateway, tenancy and authentication into services and PostgreSQL; async jobs go to workers, an AI orchestrator, a vector index and external model APIs; observability spans everything.")
+    W, H = (720, 1500) if mobile else (1280, 610)
+    svg = Svg(W, H, "Reference system flow",
+              "Request path: client, gateway, tenancy and auth, services, PostgreSQL. Async and AI path: services hand jobs to a queue and workers, "
+              "which call an AI orchestrator that uses a vector index and external model APIs. Observability spans both paths.")
     svg.plate()
-    eyebrow(svg, 56, 76, "02 — BUILD", size=24 if mobile else 20)
+    mk = arrow_marker(svg)
+
+    def link(points, color=None, pulse=None, dashed=False):
+        dash = ' stroke-dasharray="4 6"' if dashed else ""
+        svg.add(f'<polyline points="{pts(points)}" fill="none" stroke="{c("steel")}" stroke-width="2" stroke-linejoin="round" marker-end="url(#{mk})"{dash}/>')
+        if pulse is not None:
+            (x1, y1), (x2, y2) = points[pulse[0]], points[pulse[0] + 1]
+            px, py = x1 + (x2 - x1) * pulse[1], y1 + (y2 - y1) * pulse[1]
+            svg.add(f'<circle cx="{fmt(px)}" cy="{fmt(py)}" r="5" fill="{color}"/><circle cx="{fmt(px)}" cy="{fmt(py)}" r="11" fill="{color}" opacity=".18"/>')
+
     if mobile:
-        svg.text(56, 124, "Tenants, services, models", role="body", weight=400, size=30, fill=c("silver"))
-        svg.text(56, 162, "and data, working together.", role="body", weight=400, size=30, fill=c("silver"))
+        eyebrow(svg, 48, 76, "REFERENCE ARCHITECTURE", size=26)
         w, h = 292, 92
         L, R = 196, 524
-        ys = [260, 420, 580, 740, 900]
+        svg.text(L - w / 2, 196, "REQUEST PATH", role="mono", weight=500, size=24, fill=c("iceBlue"), ls=2)
+        svg.text(R - w / 2, 196 + 480, "ASYNC · AI PATH", role="mono", weight=500, size=24, fill=c("digitalViolet"), ls=2)
+        ys = [270, 430, 590, 750, 910]
         for k, key in enumerate(["client", "gateway", "tenancy", "services", "postgres"]):
             node(svg, key, L, ys[k], w, h, title=28, sub=24)
-        for k, (key, y) in enumerate([("queue", 740), ("ai", 580), ("vector", 420), ("models", 260)]):
+        ry = [750, 910, 1070, 1230]
+        for key, y in zip(["queue", "ai", "vector", "models"], ry):
             node(svg, key, R, y, w, h, title=28, sub=24, dashed=key == "models")
         for k in range(4):
-            wire(svg, [(L, ys[k] + h / 2), (L, ys[k + 1] - h / 2)], c("iceBlue"), pulse=(0, .5) if k in (1, 3) else None)
-        wire(svg, [(L + w / 2, 740), (R - w / 2, 740)], c("deepViolet"), pulse=(0, .5))
-        for y0, y1 in ((740, 580), (580, 420), (420, 260)):
-            wire(svg, [(R, y0 - h / 2), (R, y1 + h / 2)], c("digitalViolet"), pulse=(0, .5) if y0 == 580 else None)
-        obs_y = 1080
-        svg.add(f'<line x1="56" y1="{obs_y}" x2="{W - 56}" y2="{obs_y}" stroke="{c("edge")}" stroke-width="2"/>')
-        for x in (L, R):
-            svg.add(f'<line x1="{x}" y1="{946}" x2="{x}" y2="{obs_y}" stroke="{c("steel")}" stroke-dasharray="2 6"/>')
-        svg.text(56, obs_y + 44, "Observability", role="body", weight=500, size=28, fill=c("platinum"))
-        svg.text(56, obs_y + 82, "traces · metrics · logs", role="mono", weight=400, size=24, fill=c("mutedSteel"))
+            link([(L, ys[k] + h / 2), (L, ys[k + 1] - h / 2 - 4)], c("iceBlue"), pulse=(0, .45) if k in (1, 3) else None)
+        link([(L + w / 2, 750), (R - w / 2 - 4, 750)], c("deepViolet"), pulse=(0, .5))
+        for k in range(3):
+            link([(R, ry[k] + h / 2), (R, ry[k + 1] - h / 2 - 4)], c("digitalViolet"), pulse=(0, .5) if k == 0 else None, dashed=k == 2)
+        obs = 1370
+        svg.add(f'<line x1="48" y1="{obs}" x2="{W - 48}" y2="{obs}" stroke="{c("edge")}" stroke-width="2"/>')
+        svg.text(48, obs + 46, "Observability", role="body", weight=500, size=28, fill=c("platinum"))
+        svg.text(48, obs + 84, "traces · metrics · logs", role="mono", weight=400, size=24, fill=c("mutedSteel"))
     else:
-        svg.text(56, 122, "A reference shape for the systems I build: tenants, services, models and data.", role="body", weight=400, size=26, fill=c("silver"))
+        eyebrow(svg, 56, 72, "REFERENCE ARCHITECTURE")
         w, h = 222, 84
         xs = [150, 390, 630, 870, 1110]
-        top, bot = 250, 420
-        for y0, lab in ((top, "REQUEST PATH"), (bot, "ASYNC · AI PATH")):
+        top, bot = 210, 390
+        for y0, lab, col in ((top, "REQUEST PATH", c("iceBlue")), (bot, "ASYNC · AI PATH", c("digitalViolet"))):
             svg.add(f'<rect x="28" y="{y0 - 62}" width="{W - 56}" height="124" fill="{c("deepNavy")}" opacity=".55"/>')
-            svg.text(40, y0 - 72, lab, role="mono", weight=500, size=18, fill=c("mutedSteel"), ls=2, cls="nc")
-        for k, col in enumerate((c("electricBlue"), c("deepViolet"), c("iceBlue"))):
-            svg.add(f'<rect x="{xs[2] - w / 2 + 8 + k * 9}" y="{top - h / 2 - 9}" width="6" height="6" fill="{col}"/>')
+            svg.text(40, y0 - 72, lab, role="mono", weight=500, size=18, fill=col, ls=2)
         for k, key in enumerate(["client", "gateway", "tenancy", "services", "postgres"]):
             node(svg, key, xs[k], top, w, h)
         node(svg, "models", xs[0], bot, w, h, dashed=True)
@@ -328,28 +363,32 @@ def system_flow(mobile=False):
         node(svg, "ai", xs[2], bot, w, h)
         node(svg, "queue", xs[3], bot, w, h)
         for k in range(4):
-            wire(svg, [(xs[k] + w / 2, top), (xs[k + 1] - w / 2, top)], c("iceBlue"), pulse=(0, .5) if k in (0, 2) else None)
-        wire(svg, [(xs[3], top + h / 2), (xs[3], bot - h / 2)], c("deepViolet"), pulse=(0, .45))
-        wire(svg, [(xs[3] - w / 2, bot), (xs[2] + w / 2, bot)], c("digitalViolet"), pulse=(0, .5))
-        wire(svg, [(xs[2] - w / 2, bot), (xs[1] + w / 2, bot)], c("digitalViolet"))
-        wire(svg, [(xs[2], bot + h / 2), (xs[2], bot + 74), (xs[0], bot + 74), (xs[0], bot + h / 2)], c("digitalViolet"), pulse=(1, .35), dashed=True)
-        wire(svg, [(xs[3] + w / 2, bot), (xs[4], bot), (xs[4], top + h / 2)], c("iceBlue"))
-        obs_y = 590
-        svg.add(f'<line x1="56" y1="{obs_y}" x2="{W - 56}" y2="{obs_y}" stroke="{c("edge")}" stroke-width="2"/>')
-        for x in xs[1:]:
-            svg.add(f'<line x1="{x}" y1="{bot + h / 2 if x != xs[4] else top + h / 2}" x2="{x}" y2="{obs_y}" stroke="{c("steel")}" stroke-dasharray="2 6" opacity=".7"/>')
-        svg.text(W - 56, obs_y - 16, "observability · traces · metrics · logs", role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="end")
+            link([(xs[k] + w / 2, top), (xs[k + 1] - w / 2 - 4, top)], c("iceBlue"), pulse=(0, .5) if k in (0, 2) else None)
+        link([(xs[3], top + h / 2), (xs[3], bot - h / 2 - 4)], c("deepViolet"), pulse=(0, .45))
+        link([(xs[3] - w / 2, bot), (xs[2] + w / 2 + 4, bot)], c("digitalViolet"), pulse=(0, .5))
+        link([(xs[2] - w / 2, bot), (xs[1] + w / 2 + 4, bot)], c("digitalViolet"))
+        link([(xs[2], bot + h / 2), (xs[2], bot + 70), (xs[0], bot + 70), (xs[0], bot + h / 2 + 4)], c("digitalViolet"), pulse=(1, .35), dashed=True)
+        link([(xs[3] + w / 2, bot), (xs[4], bot), (xs[4], top + h / 2 + 4)], c("iceBlue"))
+        obs = 540
+        svg.add(f'<line x1="56" y1="{obs}" x2="{W - 56}" y2="{obs}" stroke="{c("edge")}" stroke-width="2"/>')
+        for x in xs:
+            y_from = top + h / 2 if x == xs[4] else bot + h / 2
+            if x in (xs[0], xs[2]):
+                y_from = bot + 74
+            svg.add(f'<line x1="{x}" y1="{y_from}" x2="{x}" y2="{obs}" stroke="{c("steel")}" stroke-dasharray="2 6" opacity=".7"/>')
+        svg.text(56, obs + 40, "Observability", role="body", weight=500, size=22, fill=c("platinum"))
+        svg.text(W - 56, obs + 40, "traces · metrics · logs", role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="end")
     save(svg, "system-flow-mobile" if mobile else "system-flow")
 
 
-COURSES = [  # bottom -> top
-    ("Infrastructure & DevOps", "infra", ["Docker", "Linux", "Git", "GitHub Actions", "Coolify", "Nginx"]),
+COURSES = [  # bottom -> top; AI-assisted development stands beside the wall as a buttress
     ("Languages", "lang", ["TypeScript", "JavaScript", "Python", "Rust", "SQL"]),
+    ("Infrastructure & DevOps", "infra", ["Docker", "Linux", "Git", "GitHub Actions", "Coolify", "Nginx"]),
     ("Backend & Data", "data", ["Node.js", "PostgreSQL", "REST APIs"]),
     ("Frontend", "front", ["React", "Next.js", "HTML5", "CSS3"]),
     ("AI & Automation", "ai", ["n8n", "OpenAI API", "Gemini API"]),
-    ("AI-assisted Development", "assist", ["Claude", "Codex"]),
 ]
+BUTTRESS = ("AI-assisted Development", "assist", ["Claude", "Codex"])
 
 
 def glyph(svg, kind, x, y, s=1.0):
@@ -376,76 +415,83 @@ def text_w(s, size, k=0.56):
     return len(s) * size * k
 
 
+def stone_block(svg, x, y, w, h, label, size):
+    svg.add(f'<rect x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{h}" rx="2" fill="{c("darkSlate")}" stroke="{c("edge")}" stroke-opacity=".75"/>')
+    svg.add(f'<line x1="{fmt(x + 2)}" y1="{fmt(y + 1.5)}" x2="{fmt(x + w - 2)}" y2="{fmt(y + 1.5)}" stroke="{c("iceBlue")}" stroke-opacity=".35"/>')
+    svg.add(f'<line x1="{fmt(x + 2)}" y1="{fmt(y + h - 1.5)}" x2="{fmt(x + w - 2)}" y2="{fmt(y + h - 1.5)}" stroke="#000000" stroke-opacity=".35"/>')
+    svg.text(x + w / 2, y + h / 2 + size * 0.36, label, role="body", weight=500, size=size, fill=c("platinum"), anchor="middle")
+
+
 def stack(mobile=False):
     W = 720 if mobile else 1280
-    title_size, item_size = (26, 28) if mobile else (20, 23)
-    block_h, gap, pad = (66, 10, 44) if mobile else (58, 9, 34)
-    left = 56
-    area_x0, area_x1 = (56, W - 56) if mobile else (430, W - 56)
-    rows = []  # top -> bottom
-    for name, g, items in reversed(COURSES):
-        lines, cur, width = [], [], 0
+    item, bh, gap, pad = (28, 66, 8, 40) if mobile else (23, 56, 8, 36)
+    label_size = 24 if mobile else 20
+    x0 = 48 if mobile else 56
+    wall_x1 = W - 48 if mobile else 1000
+    plan = []  # (kind, payload, y)
+    y = 120
+    for idx, (name, g, items) in enumerate(reversed(COURSES)):
+        plan.append(("label", (name, g), y + label_size))
+        y += label_size + 16
+        rows, cur, width = [], [], 0
         for it in items:
-            bw = text_w(it, item_size) + pad
-            if cur and width + bw > area_x1 - area_x0:
-                lines.append(cur)
+            w = text_w(it, item) + pad
+            if cur and width + w > wall_x1 - x0 - 40:
+                rows.append(cur)
                 cur, width = [], 0
             cur.append(it)
-            width += bw + gap
-        lines.append(cur)
-        rows.append((name, g, lines))
-    svg_parts = []
-    y = 150 if mobile else 130
-    layout = []
-    for name, g, lines in rows:
-        if mobile:
-            layout.append(("label", name, g, y + 30))
-            y += 48
-        first = y
-        for line in lines:
-            layout.append(("line", line, y))
-            y += block_h + gap
-        if not mobile:
-            layout.append(("label", name, g, (first + y - gap) / 2))
-        y += 26 if mobile else 14
-    base_y = y - (26 if mobile else 14) + 4
-    H = int(base_y + 90)
+            width += w + gap
+        rows.append(cur)
+        for r_i, row in enumerate(rows):
+            plan.append(("row", (row, (idx + r_i) % 2), y))
+            y += bh + gap
+        y += 14
+    wall_bottom = y - 14 + 4
+    if mobile:
+        y = wall_bottom + 40
+        plan.append(("label", BUTTRESS[:2], y + label_size))
+        y += label_size + 16
+        plan.append(("row", (BUTTRESS[2], 0), y))
+        y += bh + 30
+    H = int((y if mobile else wall_bottom) + 80)
     svg = Svg(W, H, "Technology stack laid in courses",
-              "Technologies laid as courses of stone, from the foundation up: " +
-              "; ".join(f"{n}: {', '.join(i)}" for n, _, i in COURSES) + ".")
+              "Technologies laid as courses of stone, foundation first: " +
+              "; ".join(f"{n}: {', '.join(i)}" for n, _, i in COURSES) +
+              f"; beside the wall, {BUTTRESS[0]}: {', '.join(BUTTRESS[2])}.")
     svg.plate()
-    eyebrow(svg, left, 76, "LAID IN COURSES · FOUNDATION FIRST", size=24 if mobile else 20)
-    shade = [c("darkSlate"), c("deepNavy")]
-    level = len(rows)
-    for item in layout:
-        if item[0] == "line":
-            _, line, yy = item
-            widths = [text_w(it, item_size) + pad for it in line]
-            total = sum(widths) + gap * (len(widths) - 1)
-            x = area_x0 + (area_x1 - area_x0 - total) / 2
-            for it, bw in zip(line, widths):
-                svg.add(f'<rect x="{fmt(x)}" y="{fmt(yy)}" width="{fmt(bw)}" height="{block_h}" rx="3" fill="{c("darkSlate")}" stroke="{c("edge")}" stroke-opacity=".7"/>')
-                svg.add(f'<line x1="{fmt(x + 3)}" y1="{fmt(yy + 1.5)}" x2="{fmt(x + bw - 3)}" y2="{fmt(yy + 1.5)}" stroke="{c("iceBlue")}" stroke-opacity=".35"/>')
-                svg.text(x + bw / 2, yy + block_h / 2 + item_size * 0.36, it, role="body", weight=500, size=item_size, fill=c("platinum"), anchor="middle")
-                x += bw + gap
+    eyebrow(svg, x0, 72, "LAID IN COURSES · FOUNDATION FIRST", size=26 if mobile else 20)
+    for kind, payload, yy in plan:
+        if kind == "label":
+            name, g = payload
+            glyph(svg, g, x0, yy - 8)
+            svg.text(x0 + 36, yy, name.upper(), role="mono", weight=500, size=label_size, fill=c("silver"), ls=1)
         else:
-            _, name, g, yy = item
-            level -= 1
-            if mobile:
-                glyph(svg, g, left, yy - 8)
-                svg.text(left + 36, yy, name.upper(), role="mono", weight=500, size=title_size, fill=c("silver"), ls=1)
-            else:
-                glyph(svg, g, left, yy - 4)
-                svg.text(left + 38, yy + 3, name.upper(), role="mono", weight=500, size=title_size, fill=c("silver"), ls=1)
-                svg.text(left + 38, yy + 30, f"EL +{level:.1f}", role="mono", weight=400, size=18, fill=c("mutedSteel"), cls="nc")
-    svg.add(f'<line x1="{area_x0 - 20}" y1="{fmt(base_y)}" x2="{area_x1}" y2="{fmt(base_y)}" stroke="{c("edge")}" stroke-width="2"/>')
-    hatch = "".join(f'<line x1="{fmt(x)}" y1="{fmt(base_y + 2)}" x2="{fmt(x - 10)}" y2="{fmt(base_y + 14)}"/>' for x in range(area_x0 - 6, area_x1, 14))
+            row, offset = payload
+            x = x0 + (34 if offset and not mobile else 0)
+            for it in row:
+                w = text_w(it, item) + pad
+                stone_block(svg, x, yy, w, bh, it, item)
+                x += w + gap
+    svg.add(f'<line x1="{x0}" y1="{fmt(wall_bottom)}" x2="{wall_x1 if not mobile else W - 48}" y2="{fmt(wall_bottom)}" stroke="{c("edge")}" stroke-width="2"/>')
+    hatch = "".join(f'<line x1="{fmt(x + 10)}" y1="{fmt(wall_bottom + 2)}" x2="{fmt(x)}" y2="{fmt(wall_bottom + 14)}"/>'
+                    for x in range(x0, (wall_x1 if not mobile else W - 48) - 10, 14))
     svg.add(f'<g stroke="{c("steel")}" stroke-width="1">{hatch}</g>')
-    svg.text(area_x1, base_y + 50, "±0.0  FOUNDATION", role="mono", weight=400, size=24 if mobile else 20, fill=c("mutedSteel"), anchor="end")
+    if not mobile:
+        bx0, bx1 = 1050, W - 56
+        name, g, items = BUTTRESS
+        svg.add(f'<line x1="{bx0 - 25}" y1="110" x2="{bx0 - 25}" y2="{fmt(wall_bottom)}" stroke="{c("steel")}" stroke-dasharray="2 6"/>')
+        glyph(svg, g, bx0, 140)
+        svg.text(bx0, 186, "AI-ASSISTED", role="mono", weight=500, size=label_size, fill=c("silver"), ls=1)
+        svg.text(bx0, 212, "DEVELOPMENT", role="mono", weight=500, size=label_size, fill=c("silver"), ls=1)
+        yy = 236
+        for it in items:
+            stone_block(svg, bx0, yy, bx1 - bx0, bh, it, item)
+            yy += bh + gap
     save(svg, "stack-mobile" if mobile else "stack")
 
 
 def activity(snapshot, mobile=False):
+    import datetime
     weeks = snapshot["contributionsCollection"]["contributionCalendar"]["weeks"]
     days = [d for w in weeks for d in w["contributionDays"]]
     total = sum(d["contributionCount"] for d in days)
@@ -456,64 +502,75 @@ def activity(snapshot, mobile=False):
         cur = cur + 1 if d["contributionCount"] else 0
         best = max(best, cur)
     level = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+    bounds = {}
+    for d in days:
+        lv = level[d["contributionLevel"]]
+        lo, hi = bounds.get(lv, (10 ** 9, 0))
+        bounds[lv] = (min(lo, d["contributionCount"]), max(hi, d["contributionCount"]))
     months: dict[str, int] = {}
     for d in days:
         months[d["date"][:7]] = months.get(d["date"][:7], 0) + d["contributionCount"]
     names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-    shown_weeks = weeks[-26:] if mobile else weeks
+    first = datetime.date.fromisoformat(days[0]["date"])
+    last = datetime.date.fromisoformat(days[-1]["date"])
+    span = f"{first.day} {names[first.month - 1]} {first.year} – {last.day} {names[last.month - 1]} {last.year}"
+    peak_key = max(months, key=months.get)
+    shown = weeks[-26:] if mobile else weeks
     W = 720 if mobile else 1280
     cell, g = (20, 5) if mobile else (15, 4)
-    grid_w = len(shown_weeks) * (cell + g) - g
+    grid_w = len(shown) * (cell + g) - g
     gx = (W - grid_w) / 2
-    stats_h = 300 if mobile else 170
-    gy = stats_h + 60
-    H = gy + 7 * (cell + g) + (360 if mobile else 300)
-    svg = Svg(W, H, "Activity — public contribution calendar",
-              f"{total:,} contributions in the last 12 months across {active_days} active days and {active_weeks} of {len(weeks)} weeks; longest streak {best} days. Monthly totals below the calendar.")
+    head = 330 if mobile else 220
+    gy = head + 40
+    H = gy + 7 * (cell + g) + (390 if mobile else 330)
+    svg = Svg(W, H, "GitHub activity",
+              f"{total:,} contributions from {span}: {active_days} active days, {active_weeks} of {len(weeks)} weeks active, longest streak {best} days. "
+              f"Busiest month {names[int(peak_key[5:7]) - 1]} {peak_key[:4]} with {months[peak_key]} contributions.")
     svg.plate()
-    eyebrow(svg, 56, 72, "03 — REFINE · LAST 12 MONTHS", size=24 if mobile else 20)
-    stats = [(f"{total:,}", "contributions"), (str(active_days), "active days"),
-             (f"{active_weeks}/{len(weeks)}", "active weeks"), (str(best), "day longest streak")]
-    for k, (num, lab) in enumerate(stats):
-        if mobile:
-            x, y = 56 + (k % 2) * 320, 160 + (k // 2) * 110
-        else:
-            x, y = 56 + k * 300, 140
-        svg.text(x, y, num, role="display", weight=600, size=56 if mobile else 52, fill=c("platinum"), ls=-1)
-        svg.text(x, y + (38 if mobile else 34), lab, role="mono", weight=400, size=24 if mobile else 20, fill=c("mutedSteel"))
+    eyebrow(svg, 56, 72, "CONTRIBUTIONS · " + span.upper(), size=24 if mobile else 20)
+    num, word = c("platinum"), c("silver")
+    lines = ([[(f"{total:,}", num), (" contributions", word)], [(f"{active_days}", num), (" active days", word)],
+              [(f"{active_weeks}", num), (f" of {len(weeks)} weeks active", word)], [(f"{best}", num), ("-day longest streak", word)]]
+             if mobile else
+             [[(f"{total:,}", num), (" contributions  ·  ", word), (f"{active_days}", num), (" active days", word)],
+              [(f"{active_weeks}", num), (f" of {len(weeks)} weeks active  ·  longest streak ", word), (f"{best}", num), (" days", word)]])
+    for k, parts in enumerate(lines):
+        svg.spans(56, (140 if mobile else 136) + k * (46 if mobile else 48), parts, role="display", weight=500, size=36 if mobile else 36)
     last_month = None
-    for wi, w in enumerate(shown_weeks):
-        first = w["contributionDays"][0]["date"]
-        if first[:7] != last_month and int(first[8:]) <= 7:
-            svg.text(gx + wi * (cell + g), gy - 14, names[int(first[5:7]) - 1], role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
-            last_month = first[:7]
+    for wi, w in enumerate(shown):
+        d0 = w["contributionDays"][0]["date"]
+        if d0[:7] != last_month and int(d0[8:]) <= 7:
+            svg.text(gx + wi * (cell + g), gy - 14, names[int(d0[5:7]) - 1], role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
+            last_month = d0[:7]
         for d in w["contributionDays"]:
-            wd = (int(_weekday(d["date"])))
-            col = CONTRIB_SCALE[level[d["contributionLevel"]]]
-            svg.add(f'<rect x="{fmt(gx + wi * (cell + g))}" y="{fmt(gy + wd * (cell + g))}" width="{cell}" height="{cell}" rx="3" fill="{col}"/>')
-    band = svg.linear([(0, c("iceBlue"), 0), (.5, c("iceBlue"), .16), (1, c("iceBlue"), 0)], 0, 0, 1, 0)
-    svg.add(f'<rect x="{fmt(gx + grid_w * .52)}" y="{gy - 6}" width="{grid_w * .12:.0f}" height="{7 * (cell + g) + 6}" fill="url(#{band})"/>')
-    # legend
-    ly = gy + 7 * (cell + g) + 20
-    svg.text(gx + grid_w - 5 * (cell + 6) - 70, ly + cell - 3, "less", role="mono", weight=400, size=18, fill=c("mutedSteel"), anchor="end")
-    for k, col in enumerate(CONTRIB_SCALE):
-        svg.add(f'<rect x="{fmt(gx + grid_w - (5 - k) * (cell + 6) - 50)}" y="{ly}" width="{cell}" height="{cell}" rx="3" fill="{col}"/>')
-    svg.text(gx + grid_w, ly + cell - 3, "more", role="mono", weight=400, size=18, fill=c("mutedSteel"), anchor="end")
-    # monthly totals
+            col, op = CONTRIB_SCALE[level[d["contributionLevel"]]]
+            svg.add(f'<rect x="{fmt(gx + wi * (cell + g))}" y="{fmt(gy + _weekday(d["date"]) * (cell + g))}" width="{cell}" height="{cell}" rx="3" fill="{col}"' + (f' fill-opacity="{op}"' if op < 1 else "") + "/>")
+    ly = gy + 7 * (cell + g) + 22
+    lsize = 22 if mobile else 18
+    if mobile:
+        svg.text(gx, ly + cell - 2, "LAST 26 WEEKS", role="mono", weight=400, size=lsize, fill=c("mutedSteel"))
+    step = 96 if mobile else 84
+    lx = gx + grid_w - 5 * step + 12
+    for k, (col, op) in enumerate(CONTRIB_SCALE):
+        lo, hi = bounds.get(k, (0, 0))
+        lab = "0" if k == 0 else (f"{lo}" if lo == hi else (f"{lo}+" if k == 4 else f"{lo}–{hi}"))
+        svg.add(f'<rect x="{fmt(lx + k * step)}" y="{ly}" width="{cell}" height="{cell}" rx="3" fill="{col}"' + (f' fill-opacity="{op}"' if op < 1 else "") + "/>")
+        svg.text(lx + k * step + cell + 6, ly + cell - 2, lab, role="mono", weight=400, size=lsize, fill=c("mutedSteel"))
     keys = list(months)[-6:] if mobile else list(months)
-    by = ly + (110 if mobile else 90)
-    bw_slot = grid_w / len(keys)
+    by = ly + (100 if mobile else 84)
+    slot = grid_w / len(keys)
     peak = max(months[k] for k in keys) or 1
     for k, key in enumerate(keys):
         v = months[key]
         hgt = 4 + 96 * v / peak
-        x = gx + k * bw_slot + bw_slot * .2
-        col = c("iceBlue") if v == peak else c("electricBlue") if v >= peak * .4 else c("steel")
-        svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(bw_slot * .6)}" height="{fmt(hgt)}" fill="{col}"/>')
-        svg.text(x + bw_slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=20 if not mobile else 22, fill=c("silver"), anchor="middle")
-        lab = names[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "")
-        svg.text(x + bw_slot * .3, by + 130, lab, role="mono", weight=400, size=18 if not mobile else 22, fill=c("mutedSteel"), anchor="middle")
-    svg.text(56, H - 34, "Public contribution calendar · snapshot 2026-11-27", role="mono", weight=400, size=18 if not mobile else 22, fill=c("mutedSteel"))
+        x = gx + k * slot + slot * .2
+        lvl = 4 if v == peak else 3 if v >= peak * .4 else 2 if v >= peak * .1 else 1
+        col, op = CONTRIB_SCALE[lvl]
+        svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(slot * .6)}" height="{fmt(hgt)}" fill="{col}"' + (f' fill-opacity="{op}"' if op < 1 else "") + "/>")
+        svg.text(x + slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), anchor="middle")
+        lab = names[int(key[5:7]) - 1] + (f" \u2019{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "")
+        svg.text(x + slot * .3, by + 132, lab, role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"), anchor="middle")
+    svg.text(56, H - 30, "Monthly totals · public contribution calendar", role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
     save(svg, "activity-mobile" if mobile else "activity")
 
 
@@ -522,15 +579,19 @@ def _weekday(date: str) -> int:
     return (datetime.date.fromisoformat(date).weekday() + 1) % 7  # Sunday = 0
 
 
-def philosophy():
-    W, H = 1280, 660
+def philosophy(mobile=False):
+    W, H = (720, 860) if mobile else (1280, 660)
     svg = Svg(W, H, "Knowledge into action.",
-              "Fifteen stone steps in groups of three, five and seven, labelled Design, Build and Refine, rise toward a point of light circled by orbits.")
+              "Stone steps rise from Design through Build to Refine toward a point of light.")
     svg.plate()
-    eyebrow(svg, 56, 76, "PHILOSOPHY")
-    svg.text(52, 612, "Knowledge into action.", role="display", weight=600, size=64, fill=c("platinum"), ls=-1)
-    s = 29
-    view = View(400, 500, s)
+    if mobile:
+        svg.text(44, 796, "Knowledge into action.", role="display", weight=600, size=50, fill=c("platinum"), ls=-1)
+        s = 19
+        view = View(200, 640, s)
+    else:
+        svg.text(52, 612, "Knowledge into action.", role="display", weight=600, size=64, fill=c("platinum"), ls=-1)
+        s = 26
+        view = View(330, 500, s)
     pavement(svg, view, span=7, tile=1, center=(1, -6), fade_r=0.55, opacity=0.3)
     rise, run, width = 0.26, 1.0, 2.4
     steps, z, lift = [], 0.0, 0.0
@@ -542,35 +603,33 @@ def philosophy():
             steps.append((z, lift, run))
             z -= run
         groups.append((first, len(steps) - 1))
-        steps.append((z, lift, 1.6))  # landing
-        z -= 1.6
+        steps.append((z, lift, 2.4))  # landing
+        z -= 2.4
     for zz, hh, dd in reversed(steps):
         ashlar(svg, view, Block(width, hh, dd, n=0), finish="true", translate=(0, 0, zz - dd + run), edge_opacity=.55)
     for gi, (a, b) in enumerate(groups):
         za, ha, _ = steps[a]
         zb, hb, _ = steps[b]
         p = view((-0.3, hb + 0.9, (za + zb) / 2))
-        svg.text(p[0], p[1], ("DESIGN", "BUILD", "REFINE")[gi], role="mono", weight=500, size=22,
+        svg.text(p[0], p[1], ("DESIGN", "BUILD", "REFINE")[gi], role="mono", weight=500, size=26 if mobile else 22,
                  fill=c("iceBlue") if gi == 2 else c("silver"), anchor="end", ls=3)
-        svg.text(p[0], p[1] + 26, ("III", "V", "VII")[gi], role="mono", weight=400, size=18, fill=c("mutedSteel"), anchor="end", cls="nc")
     top = view((width / 2, lift, steps[-1][0] + run - 0.8))
-    lx, ly = 1120, 150
+    lx, ly = (600, 130) if mobile else (1120, 150)
     svg.add(f'<path d="M{fmt(top[0])} {fmt(top[1])} Q {fmt(top[0] + 60)} {fmt(ly + 10)} {fmt(lx - 18)} {fmt(ly + 8)}" fill="none" stroke="{c("iceBlue")}" stroke-opacity=".5" stroke-dasharray="2 7" stroke-linecap="round"/>')
-    light(svg, lx, ly, orbits=(48, 80, 116))
-    save(svg, "philosophy")
+    light(svg, lx, ly, orbits=(40, 66, 96) if mobile else (48, 80, 116))
+    save(svg, "philosophy-mobile" if mobile else "philosophy")
 
 
-def signature():
-    W, H = 1280, 250
-    svg = Svg(W, H, "Signature — AH monogram", "AH monogram built from a compass and a square, followed by three points.")
+def signature(mobile=False):
+    W, H = (720, 300) if mobile else (1280, 260)
+    svg = Svg(W, H, "AH monogram", "AH monogram drawn with a compass and a square, followed by three points.")
     svg.plate()
-    ruler(svg, 56, 700, H - 70)
-    svg.text(56, 100, NAME, role="display", weight=500, size=36, fill=c("platinum"))
-    svg.text(56, 140, ROLE, role="mono", weight=400, size=20, fill=c("mutedSteel"))
-    svg.add(f'<circle cx="1010" cy="118" r="96" fill="none" stroke="{c("steel")}" stroke-dasharray="1 6"/>')
-    svg.add(f'<line x1="890" y1="118" x2="1130" y2="118" stroke="{c("steel")}" stroke-width=".8" class="nc"/>')
-    monogram(svg, 900, 66, 0.95)
-    save(svg, "signature")
+    cx, cy = (W / 2, H / 2)
+    sc = 1.25 if mobile else 1.0
+    svg.add(f'<circle cx="{fmt(cx)}" cy="{fmt(cy)}" r="{fmt(108 * sc)}" fill="none" stroke="{c("steel")}" stroke-dasharray="1 6"/>')
+    svg.add(f'<line x1="{fmt(cx - 190 * sc)}" y1="{fmt(cy)}" x2="{fmt(cx + 190 * sc)}" y2="{fmt(cy)}" stroke="{c("steel")}" stroke-width=".8" class="nc"/>')
+    monogram(svg, cx - 122 * sc, cy - 56 * sc, sc, stroke=3.2 * sc)
+    save(svg, "signature-mobile" if mobile else "signature")
 
 
 def main():
@@ -583,11 +642,11 @@ def main():
         stack(mobile)
         if snap:
             activity(snap, mobile)
-    identity_strip()
+        identity_strip(mobile)
+        blueprint(mobile)
+        philosophy(mobile)
+        signature(mobile)
     divider()
-    blueprint()
-    philosophy()
-    signature()
     for k, v in sorted(sizes.items()):
         print(f"{k:22s} {v / 1024:7.1f} KB")
 

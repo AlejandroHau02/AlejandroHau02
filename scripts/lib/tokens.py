@@ -11,7 +11,7 @@ _data = json.loads(PALETTE_PATH.read_text(encoding="utf-8"))
 
 COLOR: dict[str, str] = _data["color"]
 ROLE: dict[str, str] = {k: COLOR[v] for k, v in _data["role"].items()}
-CONTRIB_SCALE: list[str] = [COLOR[n] for n in _data["contributionScale"]]
+CONTRIB_SCALE: list[tuple[str, float]] = [(COLOR[n], float(op)) for n, op in _data["contributionScale"]]
 GITHUB_CANVAS: dict[str, str] = _data["githubCanvas"]
 MOTION = _data["motion"]
 GEOMETRY = _data["geometry"]

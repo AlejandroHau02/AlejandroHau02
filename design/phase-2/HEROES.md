@@ -1,10 +1,10 @@
-# Phase 2 — Hero proposals
+# Phase 2 — Hero proposals (v2)
 
-Same identity, palette and symbols; different distribution, proportion and typographic hierarchy. Static frames — motion is specified in `docs/MOTION_DESIGN.md`.
+Same identity, palette and symbols; different distribution, proportion and typographic hierarchy. Static frames — motion is specified in `docs/MOTION_DESIGN.md`. All three carry the AH∴ maker's mark instead of a theme name.
 
-## A · Ashlar & Light
+## A · Ashlar & Light — recommended
 
-Asymmetric split. Name and stone share the weight; the compass opens from the light toward the true stone, the dotted outline is the rough stone it was cut from. 1280×560.
+Asymmetric split. Name and stone share the weight. The true stone stands inside the grained block it was cut from; a compass measures its top edge from the side away from the light. Name ends in ∴. 1280×560.
 
 <img src="hero-a.svg" width="100%" alt="Hero proposal A desktop">
 
@@ -14,7 +14,7 @@ Asymmetric split. Name and stone share the weight; the compass opens from the li
 
 ## B · Drawing Sheet
 
-Narrative. A technical sheet: three stones on steps of 3, 5 and 7 progress rough → hewn → true toward the light. The name sits in the title block. 1280×460.
+Narrative. A technical sheet: rough → hewn → true on rising plinths toward the light; the name sits in the title block. Most original, weakest name hierarchy. 1280×460.
 
 <img src="hero-b.svg" width="100%" alt="Hero proposal B desktop">
 
@@ -24,7 +24,7 @@ Narrative. A technical sheet: three stones on steps of 3, 5 and 7 progress rough
 
 ## C · Axis of Light
 
-Typographic monument. The name is the hero; a line drawing of the stone and a vertical axis to the light stand behind it. 1280×600.
+Typographic monument. The name is the hero; a line drawing of the stone and a vertical axis to the light stand behind it. Strongest on mobile, least depth. 1280×600.
 
 <img src="hero-c.svg" width="100%" alt="Hero proposal C desktop">
 
