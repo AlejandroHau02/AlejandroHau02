@@ -13,6 +13,10 @@ from . import fonts
 from .tokens import c
 
 COMPACT_CSS = ".oc{display:none}@media (max-width:600px){.nc{display:none}.oc{display:inline}}"
+# Reduced motion: CSS animations stop on their resting state (attributes hold the final frame),
+# SMIL layers (.smil) are hidden and their static twins (.rm) are shown.
+MOTION_CSS = (".rm{display:none}@media (prefers-reduced-motion: reduce){*{animation:none!important}"
+              ".smil{display:none!important}.rm{display:inline!important}}")
 
 
 def fmt(v: float) -> str:
@@ -34,11 +38,12 @@ def attr(**kw) -> str:
 
 
 class Svg:
-    def __init__(self, width: int, height: int, title: str, desc: str = ""):
+    def __init__(self, width: int, height: int, title: str, desc: str = "", animated: bool = False):
         self.w, self.h = width, height
+        self.animated = animated
         self.title, self.desc = title, desc
         self.defs: list[str] = []
-        self.css: list[str] = [COMPACT_CSS]
+        self.css: list[str] = [COMPACT_CSS] + ([MOTION_CSS] if animated else [])
         self.body: list[str] = []
         self.font_chars: dict[tuple[str, int], set[str]] = defaultdict(set)
         self._n = 0

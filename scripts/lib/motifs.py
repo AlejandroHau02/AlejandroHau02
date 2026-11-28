@@ -11,18 +11,26 @@ from .svgkit import Svg, fmt, pts
 from .tokens import c
 
 
+def true_fills(svg: Svg) -> dict:
+    """Shared face gradients for polished stone (objectBoundingBox, so one set serves every block)."""
+    return {
+        "left": svg.linear([(0, c("deepNavy"), None), (1, c("midnight"), None)], 0, 0, 0.3, 1),
+        "right": svg.linear([(0, c("darkSlate"), None), (1, c("deepNavy"), None)], 0, 0, 0.4, 1),
+        "top": svg.linear([(0, c("steel"), None), (1, c("darkSlate"), None)], 0, 0, 1, 1),
+    }
+
+
 def ashlar(svg: Svg, view: View, block: Block, *, finish: str = "true", translate=(0, 0, 0),
-           grain_id: str | None = None, edge_opacity: float = 0.7) -> None:
+           grain_id: str | None = None, edge_opacity: float = 0.7, fills: dict | None = None,
+           sheen: bool = True, specular: bool = True) -> None:
     """Draw a stone. finish: 'true' (polished), 'rough' (textured), 'wire' (line drawing), 'ghost'."""
     faces = block.faces2d(view, translate)
     if finish == "true":
-        fills = {
-            "left": svg.linear([(0, c("deepNavy"), None), (1, c("midnight"), None)], 0, 0, 0.3, 1),
-            "right": svg.linear([(0, c("darkSlate"), None), (1, c("deepNavy"), None)], 0, 0, 0.4, 1),
-            "top": svg.linear([(0, c("steel"), None), (1, c("darkSlate"), None)], 0, 0, 1, 1),
-        }
+        fills = fills or true_fills(svg)
         for face in ("left", "right", "top"):
             svg.add(f'<polygon points="{pts(faces[face])}" fill="url(#{fills[face]})" stroke="{c("iceBlue")}" stroke-opacity="{edge_opacity * 0.55}" stroke-width="1.2" stroke-linejoin="round"/>')
+        if not sheen and not specular:
+            return
         # light falling on the top face from the upper right
         clip = svg.uid("tf")
         svg.defs.append(f'<clipPath id="{clip}"><polygon points="{pts(faces["top"])}"/></clipPath>')
