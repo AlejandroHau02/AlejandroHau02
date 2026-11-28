@@ -1,0 +1,63 @@
+{
+  "name": "Midnight Engineering",
+  "version": "0.2.0",
+  "color": {
+    "midnight": "#080B14",
+    "deepNavy": "#101827",
+    "darkSlate": "#1C253B",
+    "steel": "#303C55",
+    "edge": "#5A6885",
+    "electricBlue": "#367CF6",
+    "iceBlue": "#69B4FF",
+    "deepViolet": "#7856E8",
+    "digitalViolet": "#A78BFA",
+    "platinum": "#F1F4FC",
+    "silver": "#A4AFC5",
+    "mutedSteel": "#76839D"
+  },
+  "derived": {
+    "edge": "Plate outline between steel and mutedSteel. Chosen to keep >= 3:1 against both GitHub canvases (light #FFFFFF and dark #0D1117)."
+  },
+  "role": {
+    "plate": "midnight",
+    "plateRaised": "deepNavy",
+    "surface": "darkSlate",
+    "rule": "steel",
+    "outline": "edge",
+    "textStrong": "platinum",
+    "text": "silver",
+    "textQuiet": "mutedSteel",
+    "accent": "electricBlue",
+    "accentLight": "iceBlue",
+    "identity": "deepViolet",
+    "identityLight": "digitalViolet"
+  },
+  "contributionScale": ["deepNavy", "steel", "deepViolet", "electricBlue", "iceBlue"],
+  "githubCanvas": {
+    "light": "#FFFFFF",
+    "dark": "#0D1117",
+    "darkDimmed": "#212830"
+  },
+  "type": {
+    "display": { "family": "Space Grotesk", "weights": [500, 600] },
+    "body": { "family": "Inter", "weights": [400, 500] },
+    "mono": { "family": "JetBrains Mono", "weights": [400, 500] },
+    "minReadableUnits": { "desktopCanvas1280": 20, "mobileCanvas720": 26 }
+  },
+  "motion": {
+    "beats": [3, 5, 7],
+    "cycles": [21, 35],
+    "easing": {
+      "chisel": "0.7 0 0.2 1",
+      "settle": "0.2 0.8 0.2 1",
+      "drift": "0.45 0 0.55 1"
+    },
+    "maxAnimatedNodesPerAsset": 40
+  },
+  "geometry": {
+    "proportions": [3, 5, 7],
+    "projection": "isometric-30",
+    "canvas": { "desktopWidth": 1280, "mobileWidth": 720 },
+    "plateRadius": 22
+  }
+}
