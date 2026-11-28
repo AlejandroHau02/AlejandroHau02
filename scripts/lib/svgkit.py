@@ -6,6 +6,7 @@ fonts embedded as subset WOFF2 data URIs, palette colours only (validated later)
 from __future__ import annotations
 
 import base64
+import random
 from collections import defaultdict
 from xml.sax.saxutils import escape
 
@@ -41,6 +42,7 @@ class Svg:
     def __init__(self, width: int, height: int, title: str, desc: str = "", animated: bool = False):
         self.w, self.h = width, height
         self.animated = animated
+        self.fixed_chars: str | None = None  # data-driven assets pin their glyph set
         self.title, self.desc = title, desc
         self.defs: list[str] = []
         self.css: list[str] = [COMPACT_CSS] + ([MOTION_CSS] if animated else [])
@@ -89,6 +91,16 @@ class Svg:
             f'<feColorMatrix values="0 0 0 0 .64  0 0 0 0 .69  0 0 0 0 .77  0 0 0 {opacity} 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>')
         return fid
 
+    def grain_pattern(self, *, seed: int = 5, size: int = 16, n: int = 24, color: str | None = None) -> str:
+        """Cheap stone grain as a tiled pattern (no filter), safe on morphing or fading layers."""
+        rnd = random.Random(seed)
+        pid = self.uid("gp")
+        color = color or c("silver")
+        dots = "".join(f'<rect x="{rnd.uniform(0, size):.1f}" y="{rnd.uniform(0, size):.1f}" width="1.1" height="1.1" opacity="{rnd.uniform(.2, .7):.2f}"/>'
+                       for _ in range(n))
+        self.defs.append(f'<pattern id="{pid}" width="{size}" height="{size}" patternUnits="userSpaceOnUse"><g fill="{color}">{dots}</g></pattern>')
+        return pid
+
     def glow(self, std: float = 8) -> str:
         fid = self.uid("glow")
         self.defs.append(
@@ -114,6 +126,11 @@ class Svg:
     def _font_css(self) -> str:
         rules = []
         for (role, weight), chars in sorted(self.font_chars.items()):
+            if self.fixed_chars is not None:
+                missing = set(chars) - set(self.fixed_chars)
+                if missing:
+                    raise ValueError(f"glyphs outside the pinned charset: {''.join(sorted(missing))!r}")
+                chars = set(self.fixed_chars)
             data = base64.b64encode(fonts.subset_woff2(role, weight, "".join(chars))).decode()
             rules.append(f"@font-face{{font-family:me-{role}-{weight};src:url(data:font/woff2;base64,{data}) format('woff2');font-weight:{weight}}}")
         return "".join(rules)

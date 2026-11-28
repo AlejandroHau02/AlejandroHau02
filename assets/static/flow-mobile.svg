@@ -65,5 +65,5 @@
 <text x="398" y="1258" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="24" fill="#76839D">external LLMs</text>
 <text x="48" y="1416" font-family="me-body-500, Inter, system-ui, sans-serif" font-weight="500" font-size="28" fill="#F1F4FC">Observability</text>
 <text x="48" y="1454" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="24" fill="#76839D">traces · metrics · logs</text>
-<g><circle cx="196" cy="510" r="11" fill="#69B4FF" opacity=".18"/><circle cx="196" cy="510" r="5" fill="#69B4FF"/><circle cx="524" cy="830" r="11" fill="#A78BFA" opacity=".18"/><circle cx="524" cy="830" r="5" fill="#A78BFA"/></g>
+<g><circle cx="196" cy="510" r="11" fill="#69B4FF" opacity=".18"/><circle cx="196" cy="510" r="5" fill="#69B4FF"/><circle cx="524" cy="830" r="11" fill="#A78BFA" opacity=".18"/><circle cx="524" cy="830" r="5" fill="#A78BFA"/><circle cx="524" cy="990" r="11" fill="#A78BFA" opacity=".18"/><circle cx="524" cy="990" r="5" fill="#A78BFA"/></g>
 </svg>

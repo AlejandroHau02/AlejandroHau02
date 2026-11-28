@@ -26,6 +26,8 @@ WORK = {
     "postgres": [(4.1, 4.6), (12.2, 12.9)], "queue": [(4.4, 4.9), (10.9, 11.3)], "ai": [(5.4, 6.1), (7.2, 7.6), (9.9, 10.5)],
     "vector": [(6.6, 7.0)], "models": [(8.3, 9.3)],
 }
+PACE = 0.9  # activity compressed to ~11.6 s so that > 40 % of the 21 s cycle is still
+WORK = {k: [(a * PACE, b * PACE) for a, b in v] for k, v in WORK.items()}
 
 
 def eyebrow(svg, x, y, label, size):
@@ -82,7 +84,7 @@ def build(mobile: bool, animated: bool) -> Svg:
             link([(R, P[a][1] + h / 2), (R, P[b][1] - h / 2 - 4)])
         link([(R, P["vector"][1] + h / 2), (R, P["models"][1] - h / 2 - 4)], dashed=True)
         paths = {
-            "R": ([P["client"], P["postgres"]], [(0.4, 0.0), (0.9, None), (4.1, 1.0)]),
+            "R": ([P["client"], P["postgres"]], [(0.4, 0.0), (4.1, 1.0)]),
             "A1": ([P["services"], P["queue"], P["ai"]], [(3.6, 0), (4.4, 1), (4.9, 1), (5.4, 2)]),
             "A2": ([P["ai"], P["vector"], P["ai"]], [(6.1, 0), (6.6, 1), (7.0, 1), (7.4, 2)]),
             "A3": ([P["ai"], P["models"], P["ai"]], [(7.6, 0), (8.3, 1), (9.3, 1), (9.9, 2)]),
@@ -125,6 +127,7 @@ def build(mobile: bool, animated: bool) -> Svg:
             total = abs(xs_or_ys[-1][0] - xs_or_ys[0][0]) + abs(xs_or_ys[-1][1] - xs_or_ys[0][1])
             fr = [(abs(p[0] - xs_or_ys[0][0]) + abs(p[1] - xs_or_ys[0][1])) / total for p in xs_or_ys]
             sched = [(0.4, fr[0]), (0.9, fr[0]), (1.3, fr[1]), (1.8, fr[1]), (2.2, fr[2]), (2.7, fr[2]), (3.1, fr[3]), (3.7, fr[3]), (4.1, fr[4])]
+        sched = [(t * PACE, w) for t, w in sched]
         # the connector carries the signal: it energises exactly as fast as the pulse travels
         if animated:
             acc = polyline_length(points)
@@ -143,8 +146,6 @@ def build(mobile: bool, animated: bool) -> Svg:
     # observability rail with a tick under each node per hop
     svg.add(f'<line x1="{48 if mobile else 56}" y1="{obs_y}" x2="{W - (48 if mobile else 56)}" y2="{obs_y}" stroke="{c("edge")}" stroke-width="2"/>')
     for key, (x, y) in P.items():
-        if not mobile or key in ("client", "queue"):
-            pass
         tx = x
         svg.add(f'<line x1="{tx}" y1="{y + h / 2}" x2="{tx}" y2="{obs_y}" stroke="{c("steel")}" stroke-dasharray="2 6" opacity=".55"/>')
         stops = [(0, "opacity:0", None)]
@@ -166,7 +167,8 @@ def build(mobile: bool, animated: bool) -> Svg:
     # resting frame for static / reduced motion: three pulses mid-path
     rest = [((P["gateway"][0] + P["tenancy"][0]) / 2 if not mobile else P["gateway"][0],
              P["gateway"][1] if not mobile else (P["gateway"][1] + P["tenancy"][1]) / 2, c("iceBlue")),
-            ((P["queue"][0] + P["ai"][0]) / 2 if not mobile else P["ai"][0], P["ai"][1] if not mobile else (P["queue"][1] + P["ai"][1]) / 2, c("digitalViolet"))]
+            ((P["queue"][0] + P["ai"][0]) / 2 if not mobile else P["ai"][0], P["ai"][1] if not mobile else (P["queue"][1] + P["ai"][1]) / 2, c("digitalViolet")),
+            ((P["ai"][0] + P["vector"][0]) / 2 if not mobile else P["ai"][0], P["ai"][1] if not mobile else (P["ai"][1] + P["vector"][1]) / 2, c("digitalViolet"))]
     grp = ' class="rm"' if animated else ""
     svg.add(f"<g{grp}>" + "".join(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="11" fill="{col}" opacity=".18"/><circle cx="{fmt(x)}" cy="{fmt(y)}" r="5" fill="{col}"/>' for x, y, col in rest) + "</g>")
     return svg

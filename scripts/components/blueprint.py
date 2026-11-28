@@ -39,9 +39,12 @@ def build(mobile: bool, animated: bool) -> Svg:
         for k, line in enumerate(["PROPORTION  3 : 5 : 7", "PROJECTION  ISO 30°"]):
             svg.text(W - 56, 180 + k * 30, line, role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="end", cls="nc")
 
+    prism = Block(7, 5, 3, n=1)
+    if animated:  # pencil underdrawing: stays at 15 % so the sheet never goes blank between drawings
+        under = "".join(f'<line x1="{fmt(p[0])}" y1="{fmt(p[1])}" x2="{fmt(q[0])}" y2="{fmt(q[1])}"/>' for p, q in prism.edges2d(view))
+        svg.add(f'<g class="smil" stroke="{c("iceBlue")}" stroke-width="1.2" opacity=".15">{under}</g>')
     sheet = fade(svg, [(0, 1, None), (30.5, 1, "drift"), (33.5, 0, None), (DUR, 0, None)], DUR)
     svg.add(f'<g class="{sheet}">')
-    prism = Block(7, 5, 3, n=1)
 
     # axes
     if not mobile:
@@ -71,8 +74,9 @@ def build(mobile: bool, animated: bool) -> Svg:
         for p, q in hidden) + "</g>")
 
     # visible edges, one after another
+    starts = [3.2, 3.42, 3.64, 3.86, 4.75, 4.97, 5.19, 6.1, 6.32]  # top face, breath, right face, breath, left face
     for i, (p, q) in enumerate(prism.edges2d(view)):
-        k = draw(svg, 3.2 + i * .42, 3.9 + i * .42, DUR, ease="out")
+        k = draw(svg, starts[i], starts[i] + .75, DUR, ease="out")
         svg.add(f'<line class="{k}" pathLength="1" stroke-dasharray="1 1" x1="{fmt(p[0])}" y1="{fmt(p[1])}" x2="{fmt(q[0])}" y2="{fmt(q[1])}" stroke="{c("iceBlue")}" stroke-opacity=".9" stroke-width="1.4" stroke-linecap="round"/>')
 
     # dimensions 7 -> 5 -> 3
@@ -91,19 +95,12 @@ def build(mobile: bool, animated: bool) -> Svg:
     a1 = math.degrees(math.atan2(tl[1] - hinge[1], tl[0] - hinge[0]))
     a2 = math.degrees(math.atan2(tr[1] - hinge[1], tr[0] - hinge[0]))
     k = fade(svg, [(0, 0, None), (10.8, 0, "settle"), (11.4, 1, None), (DUR, 1, None)], DUR)
+    swing = keyframes(svg, [(0, f"transform:rotate({fmt(a1 - a2)}deg)", None), (11.2, f"transform:rotate({fmt(a1 - a2)}deg)", "settle"),
+                            (12.4, "transform:rotate(0deg)", None), (DUR, "transform:rotate(0deg)", None)], DUR,
+                      origin=f"{fmt(hinge[0])}px {fmt(hinge[1])}px", box="view-box")
     svg.add(f'<g class="{k}">')
-    compass(svg, hinge, leg, a1, a2, opacity=.55)
+    compass(svg, hinge, leg, a1, a2, opacity=.55, leg2_cls=swing, arc_draw_cls=draw(svg, 12.2, 13.2, DUR))
     svg.add("</g>")
-    if animated:
-        body = svg.body[-2]
-        swing = keyframes(svg, [(0, f"transform:rotate({fmt(a1 - a2)}deg)", None), (11.2, f"transform:rotate({fmt(a1 - a2)}deg)", "settle"),
-                                (12.4, "transform:rotate(0deg)", None), (DUR, "transform:rotate(0deg)", None)], DUR,
-                          origin=f"{fmt(hinge[0])}px {fmt(hinge[1])}px", box="view-box")
-        arc_k = draw(svg, 12.2, 13.2, DUR)
-        parts = body.split("<line ")
-        body = parts[0] + "<line " + parts[1] + f'<line class="{swing}" ' + parts[2]
-        body = body.replace('<path d=', f'<path pathLength="1" class="{arc_k}" d=').replace('stroke-dasharray="1 5"', 'stroke-dasharray="1 1"')
-        svg.body[-2] = body
 
     # right angle at the front corner
     fc = prism.corner2d((1, 0, 1), view)

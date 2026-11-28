@@ -38,22 +38,27 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--calendar", help="GraphQL response with data.user.contributionsCollection.contributionCalendar")
     args = ap.parse_args()
-    report = []
+    pending = []  # render everything first; write only if every asset rendered
     for animated in (True, False):
         out = OUT[animated]
         for name, fn in COMPONENTS.items():
             for mobile in (False, True):
                 fname = f"{name}{'-mobile' if mobile else ''}.svg"
-                report.append((fname, animated, fn(mobile, animated).save(out / fname)))
-        report.append(("divider.svg", animated, signature.divider(animated).save(out / "divider.svg")))
+                pending.append((out / fname, animated, fn(mobile, animated)))
+        for mobile in (False, True):
+            fname = f"divider{'-mobile' if mobile else ''}.svg"
+            pending.append((out / fname, animated, signature.divider(mobile, animated)))
         if args.calendar:
             cal = json.loads(pathlib.Path(args.calendar).read_text(encoding="utf-8"))
             cal = cal["data"]["user"]["contributionsCollection"]["contributionCalendar"]
             for mobile in (False, True):
                 fname = f"activity{'-mobile' if mobile else ''}{'' if animated else '-static'}.svg"
-                report.append((fname, animated, activity.build(cal, mobile, animated).save(METRICS / fname)))
-    for fname, animated, size in report:
-        print(f"{'anim  ' if animated else 'static'} {fname:26s} {size / 1024:6.1f} KB")
+                pending.append((METRICS / fname, animated, activity.build(cal, mobile, animated)))
+    rendered = [(path, animated, svg.render()) for path, animated, svg in pending]
+    for path, animated, data in rendered:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data, encoding="utf-8", newline="\n")
+        print(f"{'anim  ' if animated else 'static'} {path.name:26s} {len(data.encode()) / 1024:6.1f} KB")
     return 0
 
 

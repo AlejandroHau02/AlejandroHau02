@@ -23,7 +23,9 @@ I'm a Computer Systems Engineer. I design and build software systems end to end,
 I work AI-first: AI is part of how I design, review and ship, and it is held to the same engineering standards as the rest of the system.
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/divider-mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/divider.svg">
+  <source media="(max-width: 600px)" srcset="assets/animations/divider-mobile.svg">
   <img src="assets/animations/divider.svg" width="100%" alt="">
 </picture>
 
@@ -90,7 +92,9 @@ Requests stay on a short, synchronous path; anything slow or model-driven moves 
 <sub>Generated daily by a workflow in this repository from the public contribution calendar.</sub>
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/divider-mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/divider.svg">
+  <source media="(max-width: 600px)" srcset="assets/animations/divider-mobile.svg">
   <img src="assets/animations/divider.svg" width="100%" alt="">
 </picture>
 

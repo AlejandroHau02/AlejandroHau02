@@ -3,19 +3,21 @@
 <style>.oc{display:none}@media (max-width:600px){.nc{display:none}.oc{display:inline}}</style>
 <defs></defs>
 <rect x="0.75" y="0.75" width="718.5" height="298.5" rx="22" fill="#080B14" stroke="#5A6885" stroke-width="1.5"/>
-<circle class="" pathLength="1" stroke-dasharray="1 1" cx="360" cy="150" r="135" fill="none" stroke="#303C55" transform="rotate(-90 360 150)"/>
+<g class="">
+<circle pathLength="1" stroke-dasharray="1 1" class="" cx="360" cy="150" r="135" fill="none" stroke="#303C55" transform="rotate(-90 360 150)"/>
 <line class="nc" x1="122.5" y1="150" x2="597.5" y2="150" stroke="#303C55" stroke-width=".8"/>
-<g class="" fill="none" stroke-linecap="square" stroke-width="4">
+<g fill="none" stroke-linecap="square" stroke-width="4">
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="270" y1="80" x2="207.5" y2="217.5" stroke="#F1F4FC"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="270" y1="80" x2="332.5" y2="217.5" stroke="#F1F4FC"/>
-<circle class="" cx="270" cy="80" r="6.25" stroke="#F1F4FC" stroke-width="2.4" fill="#080B14"/>
-<path pathLength="1" stroke-dasharray="1 1" class="" d="M234.83 157.38 A85 85 0 0 0 305.17 157.38" stroke="#69B4FF"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="367.5" y1="80" x2="367.5" y2="217.5" stroke="#F1F4FC"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="452.5" y1="80" x2="452.5" y2="217.5" stroke="#F1F4FC"/>
+<circle class="" cx="270" cy="80" r="6.25" stroke="#F1F4FC" stroke-width="2.4" fill="#080B14"/>
+<path pathLength="1" stroke-dasharray="1 1" class="" d="M234.83 157.38 A85 85 0 0 0 305.17 157.38" stroke="#69B4FF"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="367.5" y1="152.5" x2="452.5" y2="152.5" stroke="#69B4FF"/>
 <polyline pathLength="1" stroke-dasharray="1 1" class="" points="382.5,152.5 382.5,167.5 367.5,167.5" stroke="#A78BFA" stroke-width="2"/>
 </g>
 <circle cx="492.5" cy="194.84" r="5.25" fill="#A78BFA"/>
 <circle cx="483.75" cy="210" r="5.25" fill="#A78BFA"/>
 <circle cx="501.25" cy="210" r="5.25" fill="#A78BFA"/>
+</g>
 </svg>

@@ -3,7 +3,7 @@ as it passes, each group (Design, Build, Refine) is named when it is complete, a
 light. Long hold, then the steps fall back into dusk and the climb begins again (35 s)."""
 from __future__ import annotations
 
-from lib.anim import fade, keyframes, polyline_length
+from lib.anim import SPLINE, fade, keyframes, polyline_length
 from lib.geometry import Block, View
 from lib.motifs import ashlar, light, pavement, true_fills
 from lib.svgkit import Svg, fmt
@@ -63,20 +63,29 @@ def build(mobile: bool, animated: bool) -> Svg:
     acc = polyline_length(route)
     total = acc[-1]
 
-    # timing: steady climb, short pause on each landing
+    # timing: each flight gathers pace (0.70 s -> 0.55 s per step); a held breath on every landing
     t, times = 1.2, []
-    sched = [(0.0, 0.0), (t, 0.0)]
-    for i, (zz, hh, dd, landing) in enumerate(steps):
-        t += 0.34
-        sched.append((t, acc[arrive[i]] / total))
-        times.append(t)
-        t += 0.30 if not landing else 0.55
-        sched.append((t, acc[arrive[i] + 1] / total))
-        if landing:
-            t += 0.6
-            sched.append((t, acc[arrive[i] + 1] / total))
-    t_light = t + 1.6
-    sched.append((t_light, 1.0))
+    sched = [(0.0, 0.0, None), (t, 0.0, "linear")]
+    step_i, flights = 0, (3, 5, 7)
+    for fi, n in enumerate(flights):
+        for j in range(n):
+            zz, hh, dd, _ = steps[step_i]
+            d = 0.70 - 0.15 * (j / max(1, n - 1))
+            t += d * 0.45                       # riser: up, settling at the nosing
+            sched.append((t, acc[arrive[step_i]] / total, "settle"))
+            times.append(t)
+            t += d * 0.55                       # tread: walk forward
+            sched.append((t, acc[arrive[step_i] + 1] / total, "drift"))
+            step_i += 1
+        if fi < len(flights) - 1:               # landing: walk across, then pause before the next flight
+            times.append(t + 0.35)
+            t += 0.7
+            sched.append((t, acc[arrive[step_i] + 1] / total, "drift"))
+            step_i += 1
+            t += 0.9
+            sched.append((t, acc[arrive[step_i - 1] + 1] / total, "linear"))
+    t_light = t + 1.8
+    sched.append((t_light, 1.0, "drift"))
 
     # tread highlights, lit as the climber passes; dusk at the end of the cycle
     for i, (zz, hh, dd, landing) in enumerate(steps):
@@ -111,12 +120,14 @@ def build(mobile: bool, animated: bool) -> Svg:
     svg.add("</g>")
 
     if animated:
-        kt = ";".join(f"{min(1, tt / DUR):.4f}" for tt, _ in sched) + ";1"
-        kp = ";".join(f"{p:.4f}" for _, p in sched) + ";1"
+        kt = [tt / DUR for tt, _, _ in sched] + [1.0]
+        kp = [p for _, p, _ in sched] + [1.0]
+        splines = [SPLINE[e] for _, _, e in sched[1:]] + [SPLINE["linear"]]
         dpath = "M" + " L".join(f"{fmt(x)} {fmt(y)}" for x, y in route)
-        vis = f"0;0;1;1;0;0"
+        vis = "0;0;1;1;0;0"
         vk = f"0;{1.1 / DUR:.4f};{1.4 / DUR:.4f};{(t_light - .2) / DUR:.4f};{(t_light + .3) / DUR:.4f};1"
         svg.add(f'<g class="smil" opacity="0"><circle r="13" fill="{c("iceBlue")}" opacity=".18"/><circle r="7" fill="{c("iceBlue")}" opacity=".28"/><circle r="4.2" fill="{c("platinum")}"/>'
-                f'<animateMotion dur="{fmt(DUR)}s" repeatCount="indefinite" path="{dpath}" keyTimes="{kt}" keyPoints="{kp}" calcMode="linear"/>'
+                f'<animateMotion dur="{fmt(DUR)}s" repeatCount="indefinite" path="{dpath}" keyTimes="{";".join(f"{k:.4f}" for k in kt)}" '
+                f'keyPoints="{";".join(f"{k:.4f}" for k in kp)}" calcMode="spline" keySplines="{";".join(splines)}"/>'
                 f'<animate attributeName="opacity" dur="{fmt(DUR)}s" repeatCount="indefinite" values="{vis}" keyTimes="{vk}"/></g>')
     return svg

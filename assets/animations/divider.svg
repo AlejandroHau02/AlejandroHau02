@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 48" width="1280" height="48" role="img" aria-labelledby="t d">
 <title id="t">Section divider</title><desc id="d"></desc>
-<style>.oc{display:none}@media (max-width:600px){.nc{display:none}.oc{display:inline}}.rm{display:none}@media (prefers-reduced-motion: reduce){*{animation:none!important}.smil{display:none!important}.rm{display:inline!important}}@keyframes k2{0.000%{transform:translateX(0px);opacity:0}2.857%{transform:translateX(0px);opacity:0;animation-timing-function:cubic-bezier(.16,1,.3,1)}4.571%{transform:translateX(60px);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}21.143%{transform:translateX(1060px);opacity:1;animation-timing-function:cubic-bezier(.55,0,.9,.4)}22.857%{transform:translateX(1120px);opacity:0}100.000%{transform:translateX(1120px);opacity:0}}.k2{animation:k2 35s linear 0s infinite both;}@keyframes k3{0.000%{fill:#A78BFA}12.000%{fill:#A78BFA;animation-timing-function:cubic-bezier(.16,1,.3,1)}12.714%{fill:#69B4FF;animation-timing-function:cubic-bezier(.45,0,.55,1)}16.000%{fill:#A78BFA}100.000%{fill:#A78BFA}}.k3{animation:k3 35s linear 0s infinite both;}@keyframes k4{0.000%{fill:#A78BFA}12.343%{fill:#A78BFA;animation-timing-function:cubic-bezier(.16,1,.3,1)}13.057%{fill:#69B4FF;animation-timing-function:cubic-bezier(.45,0,.55,1)}16.343%{fill:#A78BFA}100.000%{fill:#A78BFA}}.k4{animation:k4 35s linear 0s infinite both;}@keyframes k5{0.000%{fill:#A78BFA}12.686%{fill:#A78BFA;animation-timing-function:cubic-bezier(.16,1,.3,1)}13.400%{fill:#69B4FF;animation-timing-function:cubic-bezier(.45,0,.55,1)}16.686%{fill:#A78BFA}100.000%{fill:#A78BFA}}.k5{animation:k5 35s linear 0s infinite both;}</style>
+<style>.oc{display:none}@media (max-width:600px){.nc{display:none}.oc{display:inline}}.rm{display:none}@media (prefers-reduced-motion: reduce){*{animation:none!important}.smil{display:none!important}.rm{display:inline!important}}@keyframes k2{0.000%{transform:translateX(0px);opacity:0}45.714%{transform:translateX(0px);opacity:0;animation-timing-function:cubic-bezier(.16,1,.3,1)}47.429%{transform:translateX(56px);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}64.000%{transform:translateX(1064px);opacity:1;animation-timing-function:cubic-bezier(.55,0,.9,.4)}65.714%{transform:translateX(1120px);opacity:0}100.000%{transform:translateX(1120px);opacity:0}}.k2{animation:k2 35s linear 0s infinite both;}</style>
 <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A6885" stop-opacity="0"/><stop offset="0.5" stop-color="#5A6885" stop-opacity="1"/><stop offset="1" stop-color="#5A6885" stop-opacity="0"/></linearGradient></defs>
-<rect x="80" y="23.5" width="1120" height="1.2" fill="url(#lg1)"/>
-<circle class="smil k2" cx="80" cy="24" r="2.6" fill="#69B4FF" opacity="0"/>
-<circle class="k3" cx="640" cy="20.47" r="3.2" fill="#A78BFA"/>
-<circle class="k4" cx="634.5" cy="30" r="3.2" fill="#A78BFA"/>
-<circle class="k5" cx="645.5" cy="30" r="3.2" fill="#A78BFA"/>
+<rect x="80" y="23.4" width="1120" height="1.2" fill="url(#lg1)"/>
+<circle class="smil k2" cx="80" cy="24.0" r="2.6" fill="#69B4FF" opacity="0"/>
+<circle cx="640" cy="20.47" r="3.2" fill="#A78BFA"/>
+<circle cx="634.5" cy="30" r="3.2" fill="#A78BFA"/>
+<circle cx="645.5" cy="30" r="3.2" fill="#A78BFA"/>
 </svg>

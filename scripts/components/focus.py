@@ -1,6 +1,6 @@
-"""Professional identity — kinetic focus terms. A vertical roll: each term rises to the reading line,
-holds 2.4 s at full size and steps back as the next arrives. 7 terms × 3 s = 21 s; the first term is
-repeated after the last so the loop closes without a jump. Starts after the hero intro (13 s)."""
+"""Professional identity — kinetic focus terms. A vertical roll on a cyclic track: each term rises to the
+reading line, holds 4.3 s at full size and steps back as the next arrives (7 × 5 s = 35 s). Positions are
+cyclic distances, so the loop has no seam. It starts when the hero intro ends (15 s)."""
 from __future__ import annotations
 
 from lib.anim import keyframes
@@ -9,9 +9,9 @@ from lib.tokens import c
 
 FOCUS = ["Backend Development", "System Architecture", "Conversational AI", "Multitenant SaaS",
          "Infrastructure & Automation", "Developer Tooling", "AI-assisted Development"]
-STEP = 3.0
-HOLD = 2.4
-DELAY = 13.0
+STEP = 5.0
+HOLD = 4.3
+DELAY = 15.0
 
 
 def build(mobile: bool, animated: bool) -> Svg:
@@ -34,41 +34,47 @@ def build(mobile: bool, animated: bool) -> Svg:
     svg.defs.append(f'<mask id="{mask}" maskUnits="userSpaceOnUse" x="0" y="6" width="{W}" height="{H - 12}">'
                     f'<rect x="0" y="6" width="{W}" height="{H - 12}" fill="url(#{grad})"/></mask>')
 
+    def cyc(d):
+        return ((d + 3) % n) - 3
+
     def pose(d):
         if d == 0:
             return 0.0, 1.0, 1.0
         return d * gap * (1 if abs(d) == 1 else 1.2), 0.54, (0.6 if abs(d) == 1 else 0.0)
 
-    def placed(term, y, sc, op, cls=""):
-        """Text at the reading line, moved/scaled about its left baseline."""
-        return (f'<g transform="translate({fmt(x0)} {fmt(base + y)}) scale({sc}) translate({fmt(-x0)} {fmt(-base)})" opacity="{op}"'
-                + (f' class="{cls}"' if cls else "") + ">")
-
-    # resting composition: term 2 on the reading line, neighbours quiet (static file / reduced motion)
+    # resting composition = the first frame of the roll (term 1 on the line, neighbours quiet)
     svg.add(f'<g mask="url(#{mask})"' + (' class="rm"' if animated else "") + ">")
-    for i, term in enumerate(FOCUS[:3]):
-        y, sc, op = pose(i - 1)
-        svg.add(placed(term, y, sc, op))
+    for i, term in enumerate(FOCUS):
+        y, sc, op = pose(cyc(i))
+        if op == 0:
+            continue
+        svg.add(f'<g transform="translate({fmt(x0)} {fmt(base + y)}) scale({sc}) translate({fmt(-x0)} {fmt(-base)})" opacity="{op}">')
         svg.text(x0, base, term, role="display", weight=500, size=size, fill=c("platinum"), ls=-0.5)
         svg.add("</g>")
     svg.add("</g>")
 
     if animated:
         svg.add(f'<g class="smil" mask="url(#{mask})">')
-        for i, term in enumerate(FOCUS + [FOCUS[0]]):
+        for i, term in enumerate(FOCUS):
             stops = []
             for k in range(n + 1):
-                y, sc, op = pose(i - k)
+                y, sc, op = pose(cyc(i - k))
                 decl = f"transform:translate(0px,{fmt(y)}px) scale({sc});opacity:{op}"
                 stops.append((k * STEP, decl, "settle" if k < n else None))
                 if k < n:
-                    stops.append((k * STEP + HOLD, decl, "settle"))
+                    nxt = pose(cyc(i - k - 1))
+                    if abs(cyc(i - k)) == 3 and abs(cyc(i - k - 1)) == 3:  # wrap-around while invisible
+                        stops.append((k * STEP + HOLD, decl, None))
+                        stops.append((k * STEP + HOLD + .01, f"transform:translate(0px,{fmt(nxt[0])}px) scale({nxt[1]});opacity:0", None))
+                    else:
+                        stops.append((k * STEP + HOLD, decl, "settle"))
             kk = keyframes(svg, stops, dur, delay=DELAY, origin=f"{x0}px {base}px", box="view-box")
             svg.add(f'<g class="{kk}">')
             svg.text(x0, base, term, role="display", weight=500, size=size, fill=c("platinum"), ls=-0.5)
             svg.add("</g>")
         svg.add("</g>")
-    k = keyframes(svg, [(0, "transform:scaleY(1)", None), (0.02, "transform:scaleY(.15)", "settle"), (0.7, "transform:scaleY(1)", None), (STEP, "transform:scaleY(1)", None)],
-                  STEP, delay=DELAY, origin=f"{bar[2]}px {bar[3]}px", box="view-box")
+    # the reading mark breathes with each change instead of blinking
+    k = keyframes(svg, [(0, "transform:scaleY(1)", None), (HOLD, "transform:scaleY(1)", "drift"), (HOLD + .35, "transform:scaleY(.35)", "settle"),
+                        (STEP, "transform:scaleY(1)", None)], STEP, delay=DELAY, origin=f"{bar[2]}px {bar[3]}px", box="view-box")
     svg.add(f'<line class="{k}" x1="{bar[0]}" y1="{bar[1]}" x2="{bar[2]}" y2="{bar[3]}" stroke="{c("iceBlue")}" stroke-width="{4 if mobile else 3}"/>')
     return svg

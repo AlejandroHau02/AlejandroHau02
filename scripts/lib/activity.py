@@ -6,6 +6,8 @@ Used by the Phase-3 build (snapshot) and by the scheduled generator (Phase 5).""
 from __future__ import annotations
 
 import datetime
+import re
+import string
 
 from .anim import keyframes
 from .motifs import three_dots
@@ -16,6 +18,34 @@ DUR = 21.0
 SCAN = (2.0, 7.0)
 LEVEL = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+# Fixed glyph set: the subset (and therefore the output bytes) never depends on the data, and CI never
+# needs the network (the subsets are pinned in assets/branding/fonts).
+CHARSET = string.ascii_letters + string.digits + " .,·–-+*’:/()"
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class CalendarError(ValueError):
+    pass
+
+
+def validate(calendar: dict) -> None:
+    """Reject malformed API data before it reaches the drawing code."""
+    weeks = calendar.get("weeks") if isinstance(calendar, dict) else None
+    if not isinstance(weeks, list) or not weeks:
+        raise CalendarError("calendar has no weeks")
+    for w in weeks:
+        days = w.get("contributionDays") if isinstance(w, dict) else None
+        if not isinstance(days, list) or not days:
+            raise CalendarError("week without days")
+        for d in days:
+            if not isinstance(d, dict) or not DATE.match(str(d.get("date", ""))):
+                raise CalendarError(f"bad date {d!r:.60}")
+            datetime.date.fromisoformat(d["date"])
+            n = d.get("contributionCount")
+            if not isinstance(n, int) or isinstance(n, bool) or n < 0 or n > 100000:
+                raise CalendarError(f"bad count {n!r}")
+            if d.get("contributionLevel") not in LEVEL:
+                raise CalendarError(f"bad level {d.get('contributionLevel')!r:.40}")
 
 
 def _weekday(date: str) -> int:
@@ -23,6 +53,7 @@ def _weekday(date: str) -> int:
 
 
 def summarize(calendar: dict) -> dict:
+    validate(calendar)
     weeks = calendar["weeks"]
     days = [d for w in weeks for d in w["contributionDays"]]
     best = cur = 0
@@ -44,6 +75,8 @@ def summarize(calendar: dict) -> dict:
         "active_weeks": sum(1 for w in weeks if any(d["contributionCount"] for d in w["contributionDays"])),
         "streak": best, "months": months, "bounds": bounds,
         "span": f"{first.day} {NAMES[first.month - 1]} {first.year} – {last.day} {NAMES[last.month - 1]} {last.year}",
+        "partial": {k for k, d in ((first.strftime("%Y-%m"), first), (last.strftime("%Y-%m"), last))
+                    if not (d == first and d.day == 1) and not (d == last and (d + datetime.timedelta(days=1)).day == 1)},
     }
 
 
@@ -69,6 +102,7 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
     gy = (330 if mobile else 220) + 40
     H = gy + 7 * (cell + g) + (390 if mobile else 330)
     svg = Svg(W, H, "GitHub activity", alt_text(sm), animated=animated)
+    svg.fixed_chars = CHARSET
     svg.plate()
     three_dots(svg, 62, 66, r=2.6, gap=9)
     svg.text(80, 72, "CONTRIBUTIONS · " + sm["span"].upper(), role="mono", weight=500, size=24 if mobile else 20, fill=c("iceBlue"), ls=3)
@@ -121,15 +155,15 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
         kk = keyframes(svg, [(0, f"fill:{c('silver')}", None), (t_read - .1, f"fill:{c('silver')}", "out"), (t_read + .15, f"fill:{c('platinum')}", None),
                              (t_read + 1.6, f"fill:{c('platinum')}", "drift"), (t_read + 3.0, f"fill:{c('silver')}", None), (DUR, f"fill:{c('silver')}", None)], DUR)
         svg.text(x + slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), anchor="middle", cls=kk or None)
-        lab = NAMES[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "")
+        lab = NAMES[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "") + ("*" if key in sm["partial"] else "")
         svg.text(x + slot * .3, by + 132, lab, role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"), anchor="middle")
-    svg.text(56, H - 30, "Monthly totals · public contribution calendar", role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
+    svg.text(56, H - 30, "Monthly totals · * partial month · public contribution calendar", role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
 
     if animated:  # the reading line and its faint wake, over calendar and bars
         band = svg.linear([(0, c("iceBlue"), 0), (1, c("iceBlue"), 0.14)], 0, 0, 1, 0)
         top_y, bot_y = gy - 30, by + 110
         k = keyframes(svg, [(0, "transform:translateX(0px);opacity:0", None), (t0 - .3, "transform:translateX(0px);opacity:0", "out"),
-                            (t0, "transform:translateX(0px);opacity:1", "drift"), (t1, f"transform:translateX({fmt(grid_w)}px);opacity:1", "out"),
+                            (t0, "transform:translateX(0px);opacity:1", "linear"), (t1, f"transform:translateX({fmt(grid_w)}px);opacity:1", "out"),
                             (t1 + .6, f"transform:translateX({fmt(grid_w)}px);opacity:0", None), (DUR, f"transform:translateX({fmt(grid_w)}px);opacity:0", None)], DUR)
         svg.add(f'<g class="smil {k}" opacity="0"><rect x="{fmt(gx - 70)}" y="{fmt(top_y)}" width="70" height="{fmt(bot_y - top_y)}" fill="url(#{band})"/>'
                 f'<line x1="{fmt(gx)}" y1="{fmt(top_y)}" x2="{fmt(gx)}" y2="{fmt(bot_y)}" stroke="{c("iceBlue")}" stroke-width="1.4" stroke-opacity=".8"/></g>')

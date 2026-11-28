@@ -3,19 +3,21 @@
 <style>.oc{display:none}@media (max-width:600px){.nc{display:none}.oc{display:inline}}</style>
 <defs></defs>
 <rect x="0.75" y="0.75" width="1278.5" height="258.5" rx="22" fill="#080B14" stroke="#5A6885" stroke-width="1.5"/>
-<circle class="" pathLength="1" stroke-dasharray="1 1" cx="640" cy="130" r="108" fill="none" stroke="#303C55" transform="rotate(-90 640 130)"/>
+<g class="">
+<circle pathLength="1" stroke-dasharray="1 1" class="" cx="640" cy="130" r="108" fill="none" stroke="#303C55" transform="rotate(-90 640 130)"/>
 <line class="nc" x1="450" y1="130" x2="830" y2="130" stroke="#303C55" stroke-width=".8"/>
-<g class="" fill="none" stroke-linecap="square" stroke-width="3.2">
+<g fill="none" stroke-linecap="square" stroke-width="3.2">
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="568" y1="74" x2="518" y2="184" stroke="#F1F4FC"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="568" y1="74" x2="618" y2="184" stroke="#F1F4FC"/>
-<circle class="" cx="568" cy="74" r="5" stroke="#F1F4FC" stroke-width="1.92" fill="#080B14"/>
-<path pathLength="1" stroke-dasharray="1 1" class="" d="M539.86 135.9 A68 68 0 0 0 596.14 135.9" stroke="#69B4FF"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="646" y1="74" x2="646" y2="184" stroke="#F1F4FC"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="714" y1="74" x2="714" y2="184" stroke="#F1F4FC"/>
+<circle class="" cx="568" cy="74" r="5" stroke="#F1F4FC" stroke-width="1.92" fill="#080B14"/>
+<path pathLength="1" stroke-dasharray="1 1" class="" d="M539.86 135.9 A68 68 0 0 0 596.14 135.9" stroke="#69B4FF"/>
 <line pathLength="1" stroke-dasharray="1 1" class="" x1="646" y1="132" x2="714" y2="132" stroke="#69B4FF"/>
 <polyline pathLength="1" stroke-dasharray="1 1" class="" points="658,132 658,144 646,144" stroke="#A78BFA" stroke-width="1.6"/>
 </g>
 <circle cx="746" cy="165.88" r="4.2" fill="#A78BFA"/>
 <circle cx="739" cy="178" r="4.2" fill="#A78BFA"/>
 <circle cx="753" cy="178" r="4.2" fill="#A78BFA"/>
+</g>
 </svg>

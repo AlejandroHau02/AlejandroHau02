@@ -68,5 +68,5 @@
 <text x="779" y="413" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="19" fill="#76839D">async jobs</text>
 <text x="56" y="580" font-family="me-body-500, Inter, system-ui, sans-serif" font-weight="500" font-size="22" fill="#F1F4FC">Observability</text>
 <text x="1224" y="580" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="20" fill="#76839D" text-anchor="end">traces · metrics · logs</text>
-<g><circle cx="510" cy="210" r="11" fill="#69B4FF" opacity=".18"/><circle cx="510" cy="210" r="5" fill="#69B4FF"/><circle cx="750" cy="390" r="11" fill="#A78BFA" opacity=".18"/><circle cx="750" cy="390" r="5" fill="#A78BFA"/></g>
+<g><circle cx="510" cy="210" r="11" fill="#69B4FF" opacity=".18"/><circle cx="510" cy="210" r="5" fill="#69B4FF"/><circle cx="750" cy="390" r="11" fill="#A78BFA" opacity=".18"/><circle cx="750" cy="390" r="5" fill="#A78BFA"/><circle cx="510" cy="390" r="11" fill="#A78BFA" opacity=".18"/><circle cx="510" cy="390" r="5" fill="#A78BFA"/></g>
 </svg>

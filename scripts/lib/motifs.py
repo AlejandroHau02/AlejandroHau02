@@ -137,38 +137,53 @@ def light(svg: Svg, x: float, y: float, *, r: float = 5, orbits=(38, 62), tilt: 
     svg.add(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{fmt(r)}" fill="{c("platinum")}" filter="url(#{gid})"/>')
 
 
-def compass(svg: Svg, hinge, leg: float, a1: float, a2: float, *, opacity: float = 0.5, arc: bool = True) -> tuple:
-    """Deconstructed compass: two legs from a hinge (angles in degrees, 90 = straight down) + measured arc."""
+def compass(svg: Svg, hinge, leg: float, a1: float, a2: float, *, opacity: float = 0.5, arc: bool = True,
+            leg2_cls: str = "", arc_draw_cls: str = "") -> tuple:
+    """Deconstructed compass: two legs from a hinge (angles in degrees, 90 = straight down) + measured arc.
+
+    leg2_cls animates the second leg (e.g. a swing about the hinge); arc_draw_cls draws the dotted arc on
+    through a mask, so the arc keeps its dotted pattern in every state."""
     hx, hy = hinge
     p1 = (hx + leg * math.cos(math.radians(a1)), hy + leg * math.sin(math.radians(a1)))
     p2 = (hx + leg * math.cos(math.radians(a2)), hy + leg * math.sin(math.radians(a2)))
     col = c("digitalViolet")
+    arc_d = f"M{fmt(p1[0])} {fmt(p1[1])} A{fmt(leg)} {fmt(leg)} 0 0 {1 if a2 > a1 else 0} {fmt(p2[0])} {fmt(p2[1])}"
+    mask_attr = ""
+    if arc and arc_draw_cls:
+        mid = svg.uid("am")
+        svg.defs.append(f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{svg.w}" height="{svg.h}">'
+                        f'<path class="{arc_draw_cls}" d="{arc_d}" pathLength="1" stroke-dasharray="1 1" fill="none" stroke="#FFFFFF" stroke-width="8"/></mask>')
+        mask_attr = f' mask="url(#{mid})"'
+    leg2 = f' class="{leg2_cls}"' if leg2_cls else ""
     svg.add(f'<g stroke="{col}" stroke-opacity="{opacity}" fill="none" stroke-width="1.1">'
             f'<line x1="{fmt(hx)}" y1="{fmt(hy)}" x2="{fmt(p1[0])}" y2="{fmt(p1[1])}"/>'
-            f'<line x1="{fmt(hx)}" y1="{fmt(hy)}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}"/>'
+            f'<line{leg2} x1="{fmt(hx)}" y1="{fmt(hy)}" x2="{fmt(p2[0])}" y2="{fmt(p2[1])}"/>'
             f'<circle cx="{fmt(hx)}" cy="{fmt(hy)}" r="4"/>' +
-            (f'<path d="M{fmt(p1[0])} {fmt(p1[1])} A{fmt(leg)} {fmt(leg)} 0 0 {1 if a2 > a1 else 0} {fmt(p2[0])} {fmt(p2[1])}" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.6"/>' if arc else "") +
+            (f'<path{mask_attr} d="{arc_d}" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.6"/>' if arc else "") +
             "</g>")
     return p1, p2
 
 
-def square(svg: Svg, view: View, corner, arm: float, width: float, *, opacity: float = 0.55) -> None:
+def square(svg: Svg, view: View, corner, arm: float, width: float, *, opacity: float = 0.55, draw_cls: str = "") -> None:
     """Deconstructed square lying on the floor (y=0), hugging a corner along -x and -z."""
     x, z = corner
     outer = [view((x - arm, 0, z)), view((x, 0, z)), view((x, 0, z - arm))]
     inner = [view((x - arm, 0, z - width)), view((x - width, 0, z - width)), view((x - width, 0, z - arm))]
     col = c("digitalViolet")
-    svg.add(f'<g fill="none" stroke="{col}" stroke-opacity="{opacity}" stroke-width="1.1"><polyline points="{pts(outer)}"/><polyline points="{pts(inner)}"/>'
+    dr = f' pathLength="1" stroke-dasharray="1 1" class="{draw_cls}"' if draw_cls else ""
+    svg.add(f'<g fill="none" stroke="{col}" stroke-opacity="{opacity}" stroke-width="1.1"><polyline{dr} points="{pts(outer)}"/><polyline{dr} points="{pts(inner)}"/>'
             f'<line x1="{fmt(outer[0][0])}" y1="{fmt(outer[0][1])}" x2="{fmt(inner[0][0])}" y2="{fmt(inner[0][1])}"/>'
             f'<line x1="{fmt(outer[2][0])}" y1="{fmt(outer[2][1])}" x2="{fmt(inner[2][0])}" y2="{fmt(inner[2][1])}"/></g>')
 
 
-def three_dots(svg: Svg, x: float, y: float, *, r: float = 3.2, gap: float = 11, fill: str | None = None) -> None:
-    """∴ — three points in a triangle (apex up), used as signature and rhythm marker."""
+def three_dots(svg: Svg, x: float, y: float, *, r: float = 3.2, gap: float = 11, fill: str | None = None,
+               classes=("", "", "")) -> None:
+    """∴ — three points in a triangle (apex up). classes: optional animation class per point (apex, left, right)."""
     fill = fill or c("digitalViolet")
     h = gap * math.sqrt(3) / 2
-    for px, py in ((x, y - h), (x - gap / 2, y), (x + gap / 2, y)):
-        svg.add(f'<circle cx="{fmt(px)}" cy="{fmt(py)}" r="{fmt(r)}" fill="{fill}"/>')
+    for (px, py), cls in zip(((x, y - h), (x - gap / 2, y), (x + gap / 2, y)), classes):
+        ca = f' class="{cls}"' if cls else ""
+        svg.add(f'<circle{ca} cx="{fmt(px)}" cy="{fmt(py)}" r="{fmt(r)}" fill="{fill}"/>')
 
 
 def ruler(svg: Svg, x0: float, x1: float, y: float, *, marks=(3, 5, 7), cls: str = "nc") -> None:
