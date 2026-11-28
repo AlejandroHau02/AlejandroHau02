@@ -35,9 +35,9 @@
 <circle cx="105.46" cy="651.04" r="1.09" fill="#A78BFA"/>
 <circle cx="109.1" cy="651.04" r="1.09" fill="#A78BFA"/>
 <text x="45" y="734" font-family="me-display-600, Space Grotesk, system-ui, sans-serif" font-weight="600" font-size="82" fill="#F1F4FC" letter-spacing="-1">Alejandro Hau</text>
-<circle cx="609.24" cy="721.71" r="3.69" fill="#A78BFA"/>
-<circle cx="603.09" cy="732.36" r="3.69" fill="#A78BFA"/>
-<circle cx="615.39" cy="732.36" r="3.69" fill="#A78BFA"/>
+<circle cx="586.2" cy="721.71" r="3.69" fill="#A78BFA"/>
+<circle cx="580.05" cy="732.36" r="3.69" fill="#A78BFA"/>
+<circle cx="592.35" cy="732.36" r="3.69" fill="#A78BFA"/>
 <text x="48" y="792" font-family="me-body-400, Inter, system-ui, sans-serif" font-weight="400" font-size="32" fill="#A4AFC5">Software Engineering &amp; AI Systems</text>
 <line x1="48" y1="836" x2="672" y2="836" stroke="#303C55"/>
 <text x="48" y="894" font-family="me-mono-500, JetBrains Mono, ui-monospace, monospace" font-weight="500" font-size="30" fill="#A4AFC5" letter-spacing="2"><tspan fill="#F1F4FC">Design</tspan><tspan fill="#A78BFA">. </tspan><tspan fill="#F1F4FC">Build</tspan><tspan fill="#A78BFA">. </tspan><tspan fill="#F1F4FC">Refine</tspan><tspan fill="#A78BFA">.</tspan></text>

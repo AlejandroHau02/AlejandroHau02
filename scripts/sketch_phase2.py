@@ -47,7 +47,7 @@ def maker_mark(svg, x, y, scale=0.2):
 
 def name_with_points(svg, x, y, size, *, mobile=False):
     svg.text(x, y, NAME, role="display", weight=600, size=size, fill=c("platinum"), ls=-1.5 if not mobile else -1)
-    three_dots(svg, x + size * 0.517 * len(NAME) + size * 0.16, y - size * 0.02, r=size * 0.045, gap=size * 0.15)
+    three_dots(svg, x + size * 0.5 * len(NAME) + size * 0.1, y - size * 0.02, r=size * 0.045, gap=size * 0.15)
 
 
 def hero_a(mobile=False):
@@ -268,7 +268,7 @@ def blueprint(mobile=False):
     for (dx, dy, lab) in ((COS := math.cos(math.pi / 6)) * 48, 24, "x"), (-COS * 48, 24, "z"), (0, -48, "y"):
         svg.add(f'<line x1="{ox}" y1="{oy}" x2="{fmt(ox + dx)}" y2="{fmt(oy + dy)}" stroke="{c("mutedSteel")}" stroke-width="1.2"/>')
         svg.text(ox + dx * 1.35, oy + dy * 1.35 + 7, lab, role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="middle", cls="nc")
-    for k, line in enumerate(["PROPORTION  3 : 5 : 7", "PROJECTION  ISO 30°", "VIEW        HIDDEN EDGES DASHED"]):
+    for k, line in enumerate(["PROPORTION  3 : 5 : 7", "PROJECTION  ISO 30°"]):
         svg.text(W - 56, 180 + k * 30, line, role="mono", weight=400, size=20, fill=c("mutedSteel"), anchor="end", cls="nc")
     save(svg, "blueprint")
 
