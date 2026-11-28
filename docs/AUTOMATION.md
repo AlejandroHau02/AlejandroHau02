@@ -46,7 +46,8 @@ python -I scripts/generate_activity.py --from-json saved-response.json --out /tm
 python -I scripts/check_readme.py --online   # README paths, picture variants, metrics plates served as SVG
 ```
 
-## Before publishing to `main`
+## Activation
 
-Remove the temporary `preview/phase-5` entry from the workflow's `push.branches`. Scheduled and manual runs only
-activate once the workflow is on the default branch.
+Scheduled and manual runs activate once the workflow is on the default branch (`main`). The first run and the
+no-change run were verified on the preview branch before merging (Phase 5); the temporary preview trigger has been
+removed.

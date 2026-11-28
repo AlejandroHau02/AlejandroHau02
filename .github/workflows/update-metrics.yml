@@ -15,7 +15,6 @@ on:
   push:
     branches:
       - main
-      - preview/phase-5     # TEMPORARY: lets the first run be verified before merging; remove before publishing
     paths:
       - "scripts/**"
       - "assets/branding/**"
