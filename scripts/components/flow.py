@@ -8,7 +8,8 @@ from lib.motifs import three_dots
 from lib.svgkit import Svg, fmt, pts
 from lib.tokens import c
 
-DUR = 21.0
+DUR = 21.0       # design timeline; played at LOOP seconds
+LOOP = 8.0
 NODES = {
     "client": ("Client", "web · mobile", c("electricBlue")),
     "gateway": ("Gateway", "routing · limits", c("electricBlue")),
@@ -59,6 +60,7 @@ def build(mobile: bool, animated: bool) -> Svg:
               "Request path: client, gateway, tenancy and auth, services, PostgreSQL. Async and AI path: services hand jobs to a queue and workers, "
               "which call an AI orchestrator that uses a vector index and external model APIs; the result is written back to PostgreSQL. "
               "Observability spans both paths.", animated=animated)
+    svg.timescale = LOOP / DUR
     svg.plate()
     mid = svg.uid("ar")
     svg.defs.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'

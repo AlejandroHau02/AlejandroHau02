@@ -14,8 +14,8 @@ from .motifs import three_dots
 from .svgkit import Svg, fmt
 from .tokens import CONTRIB_SCALE, c
 
-DUR = 21.0
-SCAN = (2.0, 7.0)
+DUR = 6.0
+SCAN = (0.6, 3.6)
 LEVEL = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # Fixed glyph set: the subset (and therefore the output bytes) never depends on the data, and CI never
@@ -153,7 +153,7 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
         svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(slot * .6)}" height="{fmt(hgt)}" {_fill(lvl)}/>')
         t_read = t0 + (t1 - t0) * ((x + slot * .3 - gx) / grid_w)
         kk = keyframes(svg, [(0, f"fill:{c('silver')}", None), (t_read - .1, f"fill:{c('silver')}", "out"), (t_read + .15, f"fill:{c('platinum')}", None),
-                             (t_read + 1.6, f"fill:{c('platinum')}", "drift"), (t_read + 3.0, f"fill:{c('silver')}", None), (DUR, f"fill:{c('silver')}", None)], DUR)
+                             (t_read + .7, f"fill:{c('platinum')}", "drift"), (t_read + 1.4, f"fill:{c('silver')}", None), (DUR, f"fill:{c('silver')}", None)], DUR)
         svg.text(x + slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), anchor="middle", cls=kk or None)
         lab = NAMES[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "") + ("*" if key in sm["partial"] else "")
         svg.text(x + slot * .3, by + 132, lab, role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"), anchor="middle")
@@ -164,7 +164,7 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
         top_y, bot_y = gy - 30, by + 110
         k = keyframes(svg, [(0, "transform:translateX(0px);opacity:0", None), (t0 - .3, "transform:translateX(0px);opacity:0", "out"),
                             (t0, "transform:translateX(0px);opacity:1", "linear"), (t1, f"transform:translateX({fmt(grid_w)}px);opacity:1", "out"),
-                            (t1 + .6, f"transform:translateX({fmt(grid_w)}px);opacity:0", None), (DUR, f"transform:translateX({fmt(grid_w)}px);opacity:0", None)], DUR)
+                            (t1 + .4, f"transform:translateX({fmt(grid_w)}px);opacity:0", None), (DUR, f"transform:translateX({fmt(grid_w)}px);opacity:0", None)], DUR)
         svg.add(f'<g class="smil {k}" opacity="0"><rect x="{fmt(gx - 70)}" y="{fmt(top_y)}" width="70" height="{fmt(bot_y - top_y)}" fill="url(#{band})"/>'
                 f'<line x1="{fmt(gx)}" y1="{fmt(top_y)}" x2="{fmt(gx)}" y2="{fmt(bot_y)}" stroke="{c("iceBlue")}" stroke-width="1.4" stroke-opacity=".8"/></g>')
     return svg

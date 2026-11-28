@@ -36,6 +36,9 @@ def keyframes(svg: Svg, stops, dur: float, *, delay: float = 0.0, once: bool = F
     """
     if not svg.animated:
         return ""
+    ts = svg.timescale
+    stops = [(t * ts, d, e) for t, d, e in stops]
+    dur, delay = dur * ts, delay * ts
     name = svg.uid("k")
     frames = []
     for t, decl, ease in stops:
@@ -71,7 +74,8 @@ def smil_points(svg: Svg, frames, times, dur: float, eases, *, once: bool = True
     """<animate> of polygon points through frames (lists of (x, y)) at keyTimes in seconds."""
     if not svg.animated:
         return ""
-    frames, times, eases = list(frames), list(times), list(eases)
+    frames, times, eases = list(frames), [t * svg.timescale for t in times], list(eases)
+    dur = dur * svg.timescale
     if times[-1] < dur:  # SMIL requires keyTimes to end at 1 for spline/linear modes: hold the last frame
         frames.append(frames[-1])
         times.append(dur)
@@ -99,6 +103,8 @@ def travel(svg: Svg, points, schedule, dur: float, *, r: float = 5, color: str, 
     """
     if not svg.animated:
         return
+    schedule = [(t * svg.timescale, w) for t, w in schedule]
+    dur = dur * svg.timescale
     acc = polyline_length(points)
     total = acc[-1] or 1
     d = "M" + " L".join(f"{fmt(x)} {fmt(y)}" for x, y in points)

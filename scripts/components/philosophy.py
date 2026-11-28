@@ -9,13 +9,15 @@ from lib.motifs import ashlar, light, pavement, true_fills
 from lib.svgkit import Svg, fmt
 from lib.tokens import c
 
-DUR = 35.0
+DUR = 35.0       # design timeline; played at LOOP seconds
+LOOP = 10.0
 RISE, RUN, WIDTH, LANDING = 0.26, 1.0, 2.4, 2.4
 
 
 def build(mobile: bool, animated: bool) -> Svg:
     W, H = (720, 860) if mobile else (1280, 660)
     svg = Svg(W, H, "Knowledge into action.", "Stone steps rise from Design through Build to Refine toward a point of light.", animated=animated)
+    svg.timescale = LOOP / DUR
     svg.plate()
     if mobile:
         svg.text(44, 796, "Knowledge into action.", role="display", weight=600, size=50, fill=c("platinum"), ls=-1)
@@ -127,7 +129,7 @@ def build(mobile: bool, animated: bool) -> Svg:
         vis = "0;0;1;1;0;0"
         vk = f"0;{1.1 / DUR:.4f};{1.4 / DUR:.4f};{(t_light - .2) / DUR:.4f};{(t_light + .3) / DUR:.4f};1"
         svg.add(f'<g class="smil" opacity="0"><circle r="13" fill="{c("iceBlue")}" opacity=".18"/><circle r="7" fill="{c("iceBlue")}" opacity=".28"/><circle r="4.2" fill="{c("platinum")}"/>'
-                f'<animateMotion dur="{fmt(DUR)}s" repeatCount="indefinite" path="{dpath}" keyTimes="{";".join(f"{k:.4f}" for k in kt)}" '
+                f'<animateMotion dur="{fmt(LOOP)}s" repeatCount="indefinite" path="{dpath}" keyTimes="{";".join(f"{k:.4f}" for k in kt)}" '
                 f'keyPoints="{";".join(f"{k:.4f}" for k in kp)}" calcMode="spline" keySplines="{";".join(splines)}"/>'
-                f'<animate attributeName="opacity" dur="{fmt(DUR)}s" repeatCount="indefinite" values="{vis}" keyTimes="{vk}"/></g>')
+                f'<animate attributeName="opacity" dur="{fmt(LOOP)}s" repeatCount="indefinite" values="{vis}" keyTimes="{vk}"/></g>')
     return svg

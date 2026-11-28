@@ -10,7 +10,8 @@ from lib.motifs import compass, dim, three_dots
 from lib.svgkit import Svg, fmt, pts
 from lib.tokens import c
 
-DUR = 35.0
+DUR = 35.0       # design timeline; played at LOOP seconds
+LOOP = 8.0
 
 
 def eyebrow(svg, x, y, label, size):
@@ -23,6 +24,7 @@ def build(mobile: bool, animated: bool) -> Svg:
     svg = Svg(W, H, "Construction drawing",
               "Construction drawing of a prism measuring 7 by 5 by 3, with hidden edges, dimension lines, a compass arc and a right-angle mark.",
               animated=animated)
+    svg.timescale = LOOP / DUR
     svg.plate()
     grid = "".join(f'<line x1="{x}" y1="30" x2="{x}" y2="{H - 30}"/>' for x in range(80, W - 40, 40)) + \
            "".join(f'<line x1="30" y1="{y}" x2="{W - 30}" y2="{y}"/>' for y in range(40, H - 30, 40))

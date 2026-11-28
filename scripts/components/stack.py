@@ -7,7 +7,7 @@ from lib.motifs import three_dots
 from lib.svgkit import Svg, fmt, pts
 from lib.tokens import c
 
-DUR = 35.0
+DUR = 6.0
 COURSES = [  # bottom -> top
     ("Languages", "lang", ["TypeScript", "JavaScript", "Python", "Rust", "SQL"]),
     ("Infrastructure & DevOps", "infra", ["Docker", "Linux", "Git", "GitHub Actions", "Coolify", "Nginx"]),
@@ -92,9 +92,9 @@ def build(mobile: bool, animated: bool) -> Svg:
     svg.text(x0 + 24, 72, "LAID IN COURSES · FOUNDATION FIRST", role="mono", weight=500, size=26 if mobile else 20, fill=c("iceBlue"), ls=3)
 
     def glow(level):
-        t = 1.0 + level * 0.55
-        return keyframes(svg, [(0, "opacity:0", None), (t, "opacity:0", "out"), (t + .35, "opacity:1", None),
-                               (t + 1.6, "opacity:0", None), (DUR, "opacity:0", None)], DUR)
+        t = 0.4 + level * 0.32
+        return keyframes(svg, [(0, "opacity:0", None), (t, "opacity:0", "out"), (t + .25, "opacity:1", None),
+                               (t + 1.2, "opacity:0", None), (DUR, "opacity:0", None)], DUR)
 
     for kind, payload, yy, level in plan:
         if kind == "label":

@@ -42,6 +42,7 @@ class Svg:
     def __init__(self, width: int, height: int, title: str, desc: str = "", animated: bool = False):
         self.w, self.h = width, height
         self.animated = animated
+        self.timescale = 1.0  # multiplies every time in lib.anim helpers (design seconds -> real seconds)
         self.fixed_chars: str | None = None  # data-driven assets pin their glyph set
         self.title, self.desc = title, desc
         self.defs: list[str] = []

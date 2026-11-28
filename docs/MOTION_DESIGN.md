@@ -15,8 +15,8 @@ Status: **v1.0 (Phase 3, as built)**. Timings below are the ones implemented in 
 ## 2. Principles
 
 1. **Meaning first.** Every motion shows a process: cutting stone, a request being served, a year being read, a climb toward light.
-2. **One protagonist per viewport.** The hero intro owns the first 15 s; the focus roll starts when it ends.
-3. **Rhythm 3 · 5 · 7, cycles of 21 s and 35 s.** In the hero the proportion lives in the *pauses* between cuts.
+2. **Short, coherent loops.** Every asset repeats within ~5–10 s; each loop ends where it began.
+3. **Rhythm 3 · 5 · 7.** In the hero the proportion lives in the *pauses* between cuts.
 4. **Rest is part of the design** (≥ 40 % of every cycle).
 5. **Seamless loops.** Cyclic positions (focus), fades into an underdrawing (blueprint), dusk (philosophy), full-mark fade (signature).
 6. **Cheap to render.** Filters never sit on moving geometry (grain on moving stone is a tiled pattern); ≤ 40 animated nodes per asset.
@@ -32,19 +32,22 @@ Status: **v1.0 (Phase 3, as built)**. Timings below are the ones implemented in 
 | out | `cubic-bezier(.16,1,.3,1)` | Strokes drawing on, light arriving |
 | linear | — | Pulses (synchronised with their energised connectors), the reading line |
 
-## 4. Assets
+## 4. Assets — short loops (owner's direction: every cycle within ~5–10 s)
 
-| Tier | Asset | Timeline | Cycle |
+Components are authored on a design timeline and played through `svg.timescale`, so proportions between beats are
+kept when a loop is shortened. Every asset loops; nothing plays once.
+
+| Tier | Asset | Loop | What happens |
 |---|---|---|---|
-| T1 | **Hero — The Ashlar** | 0–1.6 s floor and construction lines · cuts at 2.75–3.20, 4.95–5.55, 8.00–8.80 s (holds 1.05 / 1.75 / 2.45 s = 3:5:7), each preceded by a violet cut line; the shell of the original block dims under a veil; motto points light as each cut lands · 9.6–11.0 light arrives · 10.8–12.5 edges catch the light (top face, breath, sides) · 12.6–14.0 compass opens and measures · 14.1–14.9 ∴ closes the name. Idle: glint along the arris at 2–4 s, light breathes 4–9 s, one orbit 10–17 s. | Intro 15 s once, idle 21 s |
-| T3 | **Focus roll** | Starts at 15 s. 7 terms on a cyclic track: 4.3 s hold, 0.7 s settle to the next; the reading mark breathes with each change. | 35 s |
-| T2 | **Blueprint** | Pencil underdrawing always at 15 % · axes 0.2–1.8 · hidden edges 1–3.6 (mask reveal) · visible edges by face: top 3.2, right 4.75, left 6.1 · faces 6.6 · dimensions 7 → 5 → 3 at 8, 9, 10 · compass 11.2–13.2 · right angle 13 · ink fades into the underdrawing 30.5–33.5. | 35 s |
-| T2 | **How I Build** | Request pulse dwells inside each node while it works; connectors energise in sync; async branch to queue → AI orchestrator → retrieval → external model → result written back; observability ticks per hop. Activity ≈ 11.6 s. | 21 s |
-| T3 | **Stack** | Courses catch the light from the foundation up (1–3.8 s), the AI-assisted buttress last. | 35 s |
-| T3 | **Activity** | Reading line crosses the year at constant speed (2–7 s) with a faint wake; each monthly total brightens as it is read. Cell colours never change. | 21 s |
-| T2 | **Philosophy** | A point of light climbs; each flight gathers pace (0.70 → 0.55 s per step), 0.9 s held breath on landings; treads catch the light; Design / Build / Refine named when complete; trajectory to the light; long hold; dusk 30.5–33.5. | 35 s |
-| T3 | **Signature** | A legs and H stems together (0.6–1.7) · arc, crossbar, right angle as one gesture (1.9–2.8) · ∴ point by point (3.1–4.2) · hold · whole mark incl. guide circle fades 19.4–20.6. | 21 s |
-| T4 | **Divider** | One point walks the hairline at 16–23 s; ∴ stays still. | 35 s |
+| T1 | **Hero — The Ashlar** | 10 s | Three chisel passes at 0.6, 1.65 and 3.1 s (pauses 0.45 / 0.75 / 1.05 s = 3:5:7), motto points light as each lands · 3.6–6.1 s the light swells, edges catch it, the compass measures · 6.4–8.6 s one orbit and a glint over the still stone · 9.0–9.8 s the true stone gives way to a new rough block (seamless restart) |
+| T3 | **Focus roll** | 2.2 s per term (7 terms, 15.4 s track) | Cyclic track, 1.6 s hold + 0.6 s settle; the reading mark breathes with each change |
+| T2 | **Blueprint** | 8 s | Axes, hidden edges, edges by face, faces, dimensions 7 → 5 → 3, compass, right angle (~3.2 s) · hold · ink returns to the 15 % pencil underdrawing |
+| T2 | **How I Build** | 8 s | Request through the nodes, async branch to AI, retrieval, external model, result to PostgreSQL (~4.4 s) · rest |
+| T3 | **Stack** | 6 s | Courses catch the light from the foundation up, then the AI-assisted buttress |
+| T3 | **Activity** | 6 s | Reading line crosses the year (0.6–3.6 s); monthly totals brighten as read; cells never change |
+| T2 | **Philosophy** | 10 s | Climb with paced flights and held landings (~3.7 s), trajectory to the light, hold, dusk |
+| T3 | **Signature** | 7 s | A and H together, one construction gesture, ∴ point by point (~1.4 s) · hold · fade and re-sign |
+| T4 | **Divider** | 8 s | One point walks the hairline at 1–4.6 s |
 
 ## 5. Resting frames (static twins and reduced motion)
 

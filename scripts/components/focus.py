@@ -9,9 +9,9 @@ from lib.tokens import c
 
 FOCUS = ["Backend Development", "System Architecture", "Conversational AI", "Multitenant SaaS",
          "Infrastructure & Automation", "Developer Tooling", "AI-assisted Development"]
-STEP = 5.0
-HOLD = 4.3
-DELAY = 15.0
+STEP = 2.2
+HOLD = 1.6
+DELAY = 0.0
 
 
 def build(mobile: bool, animated: bool) -> Svg:
@@ -74,7 +74,7 @@ def build(mobile: bool, animated: bool) -> Svg:
             svg.add("</g>")
         svg.add("</g>")
     # the reading mark breathes with each change instead of blinking
-    k = keyframes(svg, [(0, "transform:scaleY(1)", None), (HOLD, "transform:scaleY(1)", "drift"), (HOLD + .35, "transform:scaleY(.35)", "settle"),
+    k = keyframes(svg, [(0, "transform:scaleY(1)", None), (HOLD, "transform:scaleY(1)", "drift"), (HOLD + .25, "transform:scaleY(.35)", "settle"),
                         (STEP, "transform:scaleY(1)", None)], STEP, delay=DELAY, origin=f"{bar[2]}px {bar[3]}px", box="view-box")
     svg.add(f'<line class="{k}" x1="{bar[0]}" y1="{bar[1]}" x2="{bar[2]}" y2="{bar[3]}" stroke="{c("iceBlue")}" stroke-width="{4 if mobile else 3}"/>')
     return svg

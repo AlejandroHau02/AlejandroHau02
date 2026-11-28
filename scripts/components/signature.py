@@ -11,12 +11,14 @@ from lib.motifs import three_dots
 from lib.svgkit import Svg, fmt, pts
 from lib.tokens import c
 
-DUR = 21.0
+DUR = 21.0       # design timeline; played at LOOP seconds
+LOOP = 7.0
 
 
 def build(mobile: bool, animated: bool) -> Svg:
     W, H = (720, 300) if mobile else (1280, 260)
     svg = Svg(W, H, "AH monogram", "AH monogram drawn with a compass and a square, followed by three points.", animated=animated)
+    svg.timescale = LOOP / DUR
     svg.plate()
     sc = 1.25 if mobile else 1.0
     cx, cy = W / 2, H / 2
@@ -60,16 +62,16 @@ def build(mobile: bool, animated: bool) -> Svg:
 
 def divider(mobile: bool, animated: bool) -> Svg:
     W, H = (720, 60) if mobile else (1280, 48)
-    dur = 35.0
+    dur = 8.0
     svg = Svg(W, H, "Section divider", "", animated=animated)
     m = 40 if mobile else 80
     g = svg.linear([(0, c("edge"), 0), (.5, c("edge"), 1), (1, c("edge"), 0)], 0, 0, 1, 0)
     svg.add(f'<rect x="{m}" y="{H / 2 - (1.2 if mobile else .6)}" width="{W - 2 * m}" height="{2.4 if mobile else 1.2}" fill="url(#{g})"/>')
     r = 4.5 if mobile else 2.6
     span = W - 2 * m
-    k = keyframes(svg, [(0, "transform:translateX(0px);opacity:0", None), (16, "transform:translateX(0px);opacity:0", "out"),
-                        (16.6, f"transform:translateX({fmt(span * .05)}px);opacity:1", "drift"), (22.4, f"transform:translateX({fmt(span * .95)}px);opacity:1", "in"),
-                        (23, f"transform:translateX({fmt(span)}px);opacity:0", None), (dur, f"transform:translateX({fmt(span)}px);opacity:0", None)], dur)
+    k = keyframes(svg, [(0, "transform:translateX(0px);opacity:0", None), (1.0, "transform:translateX(0px);opacity:0", "out"),
+                        (1.4, f"transform:translateX({fmt(span * .05)}px);opacity:1", "drift"), (4.2, f"transform:translateX({fmt(span * .95)}px);opacity:1", "in"),
+                        (4.6, f"transform:translateX({fmt(span)}px);opacity:0", None), (dur, f"transform:translateX({fmt(span)}px);opacity:0", None)], dur)
     if animated:
         svg.add(f'<circle class="smil {k}" cx="{m}" cy="{H / 2}" r="{r}" fill="{c("iceBlue")}" opacity="0"/>')
     three_dots(svg, W / 2, H / 2 + (8 if mobile else 6), r=6 if mobile else 3.2, gap=20 if mobile else 11)
