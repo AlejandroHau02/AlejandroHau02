@@ -6,7 +6,7 @@
 <circle cx="62" cy="58.21" r="2.6" fill="#A78BFA"/>
 <circle cx="57.5" cy="66" r="2.6" fill="#A78BFA"/>
 <circle cx="66.5" cy="66" r="2.6" fill="#A78BFA"/>
-<text x="80" y="72" font-family="me-mono-500, JetBrains Mono, ui-monospace, monospace" font-weight="500" font-size="24" fill="#69B4FF" letter-spacing="3">CONTRIBUTIONS · 23 NOV 2025 – 27 NOV 2026</text>
+<text x="80" y="72" font-family="me-mono-500, JetBrains Mono, ui-monospace, monospace" font-weight="500" font-size="24" fill="#69B4FF" letter-spacing="3">23 NOV 2025 – 27 NOV 2026</text>
 <text x="56" y="140" font-family="me-display-500, Space Grotesk, system-ui, sans-serif" font-weight="500" font-size="36" fill="#A4AFC5"><tspan fill="#F1F4FC">1,195</tspan><tspan fill="#A4AFC5"> contributions</tspan></text>
 <text x="56" y="186" font-family="me-display-500, Space Grotesk, system-ui, sans-serif" font-weight="500" font-size="36" fill="#A4AFC5"><tspan fill="#F1F4FC">145</tspan><tspan fill="#A4AFC5"> active days</tspan></text>
 <text x="56" y="232" font-family="me-display-500, Space Grotesk, system-ui, sans-serif" font-weight="500" font-size="36" fill="#A4AFC5"><tspan fill="#F1F4FC">35</tspan><tspan fill="#A4AFC5"> of 53 weeks active</tspan></text>
@@ -47,5 +47,5 @@
 <rect x="596.5" y="667" width="64.5" height="100" fill="#69B4FF"/>
 <text x="628.75" y="657" font-family="me-mono-500, JetBrains Mono, ui-monospace, monospace" font-weight="500" font-size="22" fill="#A4AFC5" text-anchor="middle">412</text>
 <text x="628.75" y="799" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="22" fill="#76839D" text-anchor="middle">Nov*</text>
-<text x="56" y="905" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="22" fill="#76839D">Monthly totals · * partial month · public contribution calendar</text>
+<text x="56" y="905" font-family="me-mono-400, JetBrains Mono, ui-monospace, monospace" font-weight="400" font-size="22" fill="#76839D">Monthly totals · * partial month</text>
 </svg>

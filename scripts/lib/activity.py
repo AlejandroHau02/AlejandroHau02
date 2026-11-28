@@ -105,7 +105,7 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
     svg.fixed_chars = CHARSET
     svg.plate()
     three_dots(svg, 62, 66, r=2.6, gap=9)
-    svg.text(80, 72, "CONTRIBUTIONS · " + sm["span"].upper(), role="mono", weight=500, size=24 if mobile else 20, fill=c("iceBlue"), ls=3)
+    svg.text(80, 72, (sm["span"].upper() if mobile else "CONTRIBUTIONS · " + sm["span"].upper()), role="mono", weight=500, size=24 if mobile else 20, fill=c("iceBlue"), ls=3)
     num, word = c("platinum"), c("silver")
     w_total = len(sm["weeks"])
     if mobile:
@@ -157,7 +157,7 @@ def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
         svg.text(x + slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), anchor="middle", cls=kk or None)
         lab = NAMES[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "") + ("*" if key in sm["partial"] else "")
         svg.text(x + slot * .3, by + 132, lab, role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"), anchor="middle")
-    svg.text(56, H - 30, "Monthly totals · * partial month · public contribution calendar", role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
+    svg.text(56, H - 30, "Monthly totals · * partial month" + ("" if mobile else " · public contribution calendar"), role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
 
     if animated:  # the reading line and its faint wake, over calendar and bars
         band = svg.linear([(0, c("iceBlue"), 0), (1, c("iceBlue"), 0.14)], 0, 0, 1, 0)
