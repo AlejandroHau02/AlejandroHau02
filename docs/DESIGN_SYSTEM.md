@@ -1,6 +1,6 @@
 # Midnight Engineering — Design System
 
-Status: **draft v0.3 (Phase 2, after UX audit)**. Source of truth for values: [`assets/branding/palette.json`](../assets/branding/palette.json). This document explains *why*; the JSON holds *what*.
+Status: **v1.0 (approved art direction, Phase 4)**. Source of truth for values: [`assets/branding/palette.json`](../assets/branding/palette.json). This document explains *why*; the JSON holds *what*.
 
 ## 1. Concept
 
@@ -85,7 +85,7 @@ Readable minimum inside SVGs: **20 units** on 1280-wide canvases and **26 units*
 - Canvases: **1280** wide (desktop), **720** wide (mobile variants served by `<picture media="(max-width: 600px)">`).
 - Plate radius 22, outline 1.5 px `edge`.
 - Isometric 30° projection; one shared vertex model per block (`scripts/lib/geometry.py`). Faces never carry their own copies of a shared vertex, so morphs cannot crack.
-- Proportion grid 3 : 5 : 7 (ruler in the hero, prism dimensions, step groups).
+- Proportion 3 : 5 : 7 in the geometry and timing (prism dimensions, step groups, pauses between the hero cuts).
 - Asymmetry by default: content on the left third, symbol on the right; the light sits top-right in every plate that has one.
 
 ## 6. Depth without noise
@@ -94,19 +94,24 @@ Depth comes from layers that do not move: faded pavement, cast shadow, face grad
 
 ## 7. Components
 
-| Component | File(s) | Mobile strategy |
-|---|---|---|
-| Hero | `hero-*.svg` | Dedicated 720-wide variant |
-| Identity strip (kinetic focus terms, no counter or progress bar) | `identity-strip*.svg` | Dedicated variant |
-| Divider | `divider.svg` | Scales; no text |
-| Blueprint | `blueprint*.svg` | Dedicated variant |
-| System flow (arrows, labelled lanes) | `system-flow*.svg` | Dedicated vertical variant, top-down on both paths |
-| Stack, running bond; AI-assisted tools as a side buttress | `stack*.svg` + `<details>` plain-text table | Dedicated variant |
-| Activity (one typographic line of totals, calendar, monthly bars) | `activity*.svg` | Dedicated variant: 26 weeks + 6 months, labelled as such |
-| Philosophy | `philosophy*.svg` | Dedicated variant |
-| Signature (monogram only) | `signature*.svg` | Dedicated variant |
+Built by `python -I scripts/build_assets.py` into `assets/animations/` (animated) and `assets/static/` (resting frame for
+reduced motion); every asset has a 720-wide `-mobile` variant served through `<picture media="(max-width: 600px)">`.
 
-Page rhythm: hero → kinetic strip → About (text) → divider → blueprint + focus list → system flow + one line of text → stack → activity → divider → philosophy + one paragraph → signature. No two plates follow each other without a heading or text between them.
+| Component | Files | Notes |
+|---|---|---|
+| Hero — The Ashlar | `hero[-mobile].svg` | Name, role and motto as embedded type; 10 s loop |
+| Focus roll | `focus[-mobile].svg` | 7 terms, no counter or progress bar |
+| Divider | `divider[-mobile].svg` | No text, `alt=""` |
+| Blueprint | `blueprint[-mobile].svg` | 3:5:7 printed once here |
+| How I Build | `flow[-mobile].svg` | Labelled lanes, arrows, observability rail |
+| Stack | `stack[-mobile].svg` + `<details>` plain-text table | Running bond; AI-assisted development as a side buttress |
+| GitHub Activity | `assets/metrics/activity[-mobile][-static].svg` | Generated from the public contribution calendar (`scripts/lib/activity.py`) |
+| Philosophy | `philosophy[-mobile].svg` | |
+| Signature | `signature[-mobile].svg` | Monogram only |
+
+Page rhythm: hero → focus roll → About → divider → Engineering Focus (blueprint + list) → How I Build (flow + one line)
+→ Technology Stack → GitHub Activity → divider → Philosophy (plate + one paragraph) → signature. No two plates follow each
+other without a heading or text between them.
 
 ## 8. Accessibility and content rules
 

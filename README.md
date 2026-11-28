@@ -1,5 +1,3 @@
-<!-- PHASE 3 PREVIEW (animated) · branch preview/phase-3 · not the published profile -->
-
 <picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/hero-mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/hero.svg">
@@ -16,11 +14,11 @@
   <img src="assets/animations/focus.svg" width="100%" alt="Focus areas: Backend Development, System Architecture, Conversational AI, Multitenant SaaS, Infrastructure &amp; Automation, Developer Tooling, AI-assisted Development.">
 </picture>
 
-### About
+## About
 
-I'm a Computer Systems Engineer. I design and build software systems end to end, from the architecture and the data model to the services, agents and automation that run in production.
+I'm a Computer Systems Engineer focused on software engineering and AI-first development. I design and build software systems end to end: architecture and data models, backend services, multitenant SaaS, conversational agents and the automation around them.
 
-I work AI-first: AI is part of how I design, review and ship, and it is held to the same engineering standards as the rest of the system.
+AI is part of how I design, review and ship, and it is held to the same engineering standards as the rest of the system.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/divider-mobile.svg">
@@ -63,7 +61,7 @@ Requests stay on a short, synchronous path; anything slow or model-driven moves 
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/stack-mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/stack.svg">
   <source media="(max-width: 600px)" srcset="assets/animations/stack-mobile.svg">
-  <img src="assets/animations/stack.svg" width="100%" alt="Technology stack laid in courses, foundation first. Languages: TypeScript, JavaScript, Python, Rust, SQL. Infrastructure and DevOps: Docker, Linux, Git, GitHub Actions, Coolify, Nginx. Backend and data: Node.js, PostgreSQL, REST APIs. Frontend: React, Next.js, HTML5, CSS3. AI and automation: n8n, OpenAI API, Gemini API. Beside the wall, AI-assisted development: Claude, Codex.">
+  <img src="assets/animations/stack.svg" width="100%" alt="Technology stack laid in courses of stone, foundation first, with AI-assisted development beside the wall. The full list follows as plain text.">
 </picture>
 
 <details>
@@ -86,7 +84,7 @@ Requests stay on a short, synchronous path; anything slow or model-driven moves 
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/metrics/activity-mobile-static.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/metrics/activity-static.svg">
   <source media="(max-width: 600px)" srcset="assets/metrics/activity-mobile.svg">
-  <img src="assets/metrics/activity.svg" width="100%" alt="1,195 contributions from 23 Nov 2025 – 27 Nov 2026: 145 active days, 35 of 53 weeks active, longest streak 30 days. Busiest month Nov 2026 with 412 contributions.">
+  <img src="assets/metrics/activity.svg" width="100%" alt="Public GitHub contribution calendar for the last 53 weeks, with total contributions, active days, active weeks, longest streak and monthly totals. Updated daily.">
 </picture>
 
 <sub>Generated daily by a workflow in this repository from the public contribution calendar.</sub>
