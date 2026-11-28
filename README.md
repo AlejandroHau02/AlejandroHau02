@@ -18,7 +18,7 @@
 
 I'm a Computer Systems Engineer focused on software engineering and AI-first development. I design and build software systems end to end: architecture and data models, backend services, multitenant SaaS, conversational agents and the automation around them.
 
-AI is part of how I design, review and ship, and it is held to the same engineering standards as the rest of the system.
+I treat AI as an engineering tool, held to the same standards as the rest of the system.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/static/divider-mobile.svg">
