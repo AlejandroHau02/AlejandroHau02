@@ -1,14 +1,20 @@
 """Check README.md composition: asset paths, alt text, <picture> variants, heading order, payload.
 
-Usage: python -I scripts/check_readme.py [README.md]   Exit 1 on any failure.
+Usage: python -I scripts/check_readme.py [README.md] [--online]   Exit 1 on any failure.
+--online also checks that the metrics plates are served by raw.githubusercontent.com as SVG.
 """
 from __future__ import annotations
 
 import pathlib
 import re
 import sys
+import urllib.error
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# the only external images allowed: plates published daily by the workflow on the `metrics` branch
+METRICS_URL = "https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/"
+METRICS_FILES = {"activity.svg", "activity-mobile.svg", "activity-static.svg", "activity-mobile-static.svg"}
 REQUIRED_MEDIA = [
     "(max-width: 600px) and (prefers-reduced-motion: reduce)",
     "(prefers-reduced-motion: reduce)",
@@ -17,12 +23,23 @@ REQUIRED_MEDIA = [
 
 
 def main(argv: list[str]) -> int:
-    path = pathlib.Path(argv[0]) if argv else ROOT / "README.md"
+    args = [a for a in argv if not a.startswith("--")]
+    path = pathlib.Path(args[0]) if args else ROOT / "README.md"
     text = path.read_text(encoding="utf-8")
     errors: list[str] = []
     refs = re.findall(r'(?:src|srcset)="([^"]+)"', text)
     for ref in refs:
-        if re.match(r"^[a-z]+:", ref, re.I) or ref.startswith("//"):
+        if ref.startswith(METRICS_URL):
+            if ref[len(METRICS_URL):] not in METRICS_FILES:
+                errors.append(f"unknown metrics file {ref}")
+            elif "--online" in argv:
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(ref, method="HEAD"), timeout=20) as r:  # noqa: S310
+                        if r.status != 200 or "image/svg+xml" not in r.headers.get("content-type", ""):
+                            errors.append(f"metrics file not served as SVG: {ref}")
+                except urllib.error.URLError as exc:
+                    errors.append(f"metrics file unreachable ({exc}): {ref}")
+        elif re.match(r"^[a-z]+:", ref, re.I) or ref.startswith("//"):
             errors.append(f"external reference {ref}")
         elif not (ROOT / ref).is_file():
             errors.append(f"missing file {ref}")
@@ -53,8 +70,8 @@ def main(argv: list[str]) -> int:
         scenarios["desktop reduced"].append(src.get(REQUIRED_MEDIA[1], img))
         scenarios["mobile reduced"].append(src.get(REQUIRED_MEDIA[0], img))
     for name, files in scenarios.items():
-        total = sum((ROOT / f).stat().st_size for f in set(files) if (ROOT / f).is_file())
-        print(f"payload {name:16s} {len(set(files)):2d} files {total / 1024:7.1f} KB")
+        total = sum((ROOT / f).stat().st_size for f in set(files) if not f.startswith(METRICS_URL) and (ROOT / f).is_file())
+        print(f"payload {name:16s} {len(set(files)):2d} files {total / 1024:7.1f} KB (+ activity plate from metrics)")
     print(f"{len(refs)} references · {len(pictures)} pictures · headings {levels}")
     for e in errors:
         print("FAIL", e)

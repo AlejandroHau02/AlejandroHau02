@@ -105,7 +105,7 @@ reduced motion); every asset has a 720-wide `-mobile` variant served through `<p
 | Blueprint | `blueprint[-mobile].svg` | 3:5:7 printed once here |
 | How I Build | `flow[-mobile].svg` | Labelled lanes, arrows, observability rail |
 | Stack | `stack[-mobile].svg` + `<details>` plain-text table | Running bond; AI-assisted development as a side buttress |
-| GitHub Activity | `assets/metrics/activity[-mobile][-static].svg` | Generated from the public contribution calendar (`scripts/lib/activity.py`) |
+| GitHub Activity | `activity[-mobile][-static].svg` on the `metrics` branch | Generated daily from the public contribution calendar (`scripts/generate_activity.py`, see `docs/AUTOMATION.md`) |
 | Philosophy | `philosophy[-mobile].svg` | |
 | Signature | `signature[-mobile].svg` | Monogram only |
 

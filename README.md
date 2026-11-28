@@ -81,10 +81,10 @@ Requests stay on a short, synchronous path; anything slow or model-driven moves 
 ## GitHub Activity
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/metrics/activity-mobile-static.svg">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/metrics/activity-static.svg">
-  <source media="(max-width: 600px)" srcset="assets/metrics/activity-mobile.svg">
-  <img src="assets/metrics/activity.svg" width="100%" alt="Public GitHub contribution calendar for the last 53 weeks, with total contributions, active days, active weeks, longest streak and monthly totals. Updated daily.">
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/activity-mobile-static.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/activity-static.svg">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/activity-mobile.svg">
+  <img src="https://raw.githubusercontent.com/AlejandroHau02/AlejandroHau02/metrics/activity.svg" width="100%" alt="Public GitHub contribution calendar for the last 53 weeks, with total contributions, active days, active weeks, longest streak and monthly totals. Updated daily.">
 </picture>
 
 <sub>Generated daily by a workflow in this repository from the public contribution calendar.</sub>
