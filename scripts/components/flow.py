@@ -4,7 +4,7 @@ Nodes light while they work; observability ticks record each hop. 12.6 s of acti
 from __future__ import annotations
 
 from lib.anim import fade, keyframes, polyline_length, travel
-from lib.motifs import three_dots
+from lib.plate import heading
 from lib.svgkit import Svg, fmt, pts
 from lib.tokens import c
 
@@ -29,11 +29,6 @@ WORK = {
 }
 PACE = 0.9  # activity compressed to ~11.6 s so that > 40 % of the 21 s cycle is still
 WORK = {k: [(a * PACE, b * PACE) for a, b in v] for k, v in WORK.items()}
-
-
-def eyebrow(svg, x, y, label, size):
-    three_dots(svg, x + 6, y - 6, r=2.6, gap=9)
-    svg.text(x + 24, y, label, role="mono", weight=500, size=size, fill=c("iceBlue"), ls=3)
 
 
 def node(svg, key, x, y, w, h, *, title, sub, dashed=False):
@@ -62,6 +57,8 @@ def build(mobile: bool, animated: bool) -> Svg:
               "Observability spans both paths.", animated=animated)
     svg.timescale = LOOP / DUR
     svg.plate()
+    if animated:
+        svg.css.append("@keyframes run{to{stroke-dashoffset:-21.1}}.run{animation:run .8s linear infinite}")
     mid = svg.uid("ar")
     svg.defs.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
                     f'<path d="M0 1 L9 5 L0 9" fill="none" stroke="{c("mutedSteel")}" stroke-width="1.6"/></marker>')
@@ -69,9 +66,11 @@ def build(mobile: bool, animated: bool) -> Svg:
     def link(points, dashed=False):
         dash = ' stroke-dasharray="4 6"' if dashed else ""
         svg.add(f'<polyline points="{pts(points)}" fill="none" stroke="{c("steel")}" stroke-width="2" stroke-linejoin="round" marker-end="url(#{mid})"{dash}/>')
+        if animated:  # a steady trickle: the system is always running
+            svg.add(f'<polyline class="smil run" points="{pts(points)}" fill="none" stroke="{c("digitalViolet") if dashed else c("iceBlue")}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 21" opacity=".75"/>')
 
     if mobile:
-        eyebrow(svg, 48, 76, "REFERENCE ARCHITECTURE", 26)
+        heading(svg, 48, 88, "How I build", 46, DUR)
         w, h, title, sub = 292, 92, 28, 24
         L, R = 196, 524
         P = {"client": (L, 270), "gateway": (L, 430), "tenancy": (L, 590), "services": (L, 750), "postgres": (L, 910),
@@ -94,7 +93,7 @@ def build(mobile: bool, animated: bool) -> Svg:
         }
         obs_y = 1370
     else:
-        eyebrow(svg, 56, 72, "REFERENCE ARCHITECTURE", 20)
+        heading(svg, 56, 80, "How I build", 42, DUR)
         w, h, title, sub = 222, 84, 22, 19
         top, bot = 210, 390
         P = {"client": (150, top), "gateway": (390, top), "tenancy": (630, top), "services": (870, top), "postgres": (1110, top),
