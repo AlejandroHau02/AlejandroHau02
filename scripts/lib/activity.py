@@ -1,7 +1,7 @@
 """GitHub Activity plate, built from the public contribution calendar.
 
-Motion: a reading line crosses the year (calendar and monthly bars) with a faint trailing band; each monthly
-total brightens as it is read. Cell colours never change, so the data reads the same at every frame.
+Every day is a block of stone whose height is its number of contributions. Motion: a light crosses the year and
+lifts each busy week in passing; heights and colours never change, so the data reads the same at every frame.
 Built by scripts/generate_activity.py (daily workflow, see docs/AUTOMATION.md)."""
 from __future__ import annotations
 
@@ -10,12 +10,11 @@ import re
 import string
 
 from .anim import keyframes
-from .motifs import three_dots
+from .plate import Puff, heading
 from .svgkit import Svg, fmt
-from .tokens import CONTRIB_SCALE, c
+from .tokens import c
 
-DUR = 6.0
-SCAN = (0.6, 3.6)
+DUR = 7.0
 LEVEL = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
 NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # Fixed glyph set: the subset (and therefore the output bytes) never depends on the data, and CI never
@@ -90,90 +89,88 @@ def alt_text(sm: dict) -> str:
             f"{NAMES[int(peak[5:7]) - 1]} {peak[:4]} with {sm['months'][peak]} contributions.")
 
 
-def _fill(level: int) -> str:
-    col, op = CONTRIB_SCALE[level]
-    return f'fill="{col}"' + (f' fill-opacity="{op}"' if op < 1 else "")
-
-
 def build(calendar: dict, mobile: bool, animated: bool) -> Svg:
     sm = summarize(calendar)
     weeks = sm["weeks"][-26:] if mobile else sm["weeks"]
-    W = 720 if mobile else 1280
-    cell, g = (20, 5) if mobile else (15, 4)
-    grid_w = len(weeks) * (cell + g) - g
-    gx = (W - grid_w) / 2
-    gy = (330 if mobile else 220) + 40
-    H = gy + 7 * (cell + g) + (390 if mobile else 330)
+    W, H = (720, 850) if mobile else (1280, 620)
     svg = Svg(W, H, "GitHub activity", alt_text(sm), animated=animated)
     svg.fixed_chars = CHARSET
     svg.plate()
-    three_dots(svg, 62, 66, r=2.6, gap=9)
-    svg.text(80, 72, (sm["span"].upper() if mobile else "CONTRIBUTIONS · " + sm["span"].upper()), role="mono", weight=500, size=24 if mobile else 20, fill=c("iceBlue"), ls=3)
-    num, word = c("platinum"), c("silver")
-    w_total = len(sm["weeks"])
-    if mobile:
-        lines = [[(f"{sm['total']:,}", num), (" contributions", word)], [(f"{sm['active_days']}", num), (" active days", word)],
-                 [(f"{sm['active_weeks']}", num), (f" of {w_total} weeks active", word)], [(f"{sm['streak']}", num), ("-day longest streak", word)]]
-    else:
-        lines = [[(f"{sm['total']:,}", num), (" contributions  ·  ", word), (f"{sm['active_days']}", num), (" active days", word)],
-                 [(f"{sm['active_weeks']}", num), (f" of {w_total} weeks active  ·  longest streak ", word), (f"{sm['streak']}", num), (" days", word)]]
-    for k, parts in enumerate(lines):
-        svg.spans(56, (140 if mobile else 136) + k * (46 if mobile else 48), parts, role="display", weight=500, size=36)
+    heading(svg, 48 if mobile else 56, 88, "GitHub activity", 46 if mobile else 42, DUR)
+    # oblique ground plane: weeks run right and down, weekdays run left and down
+    (wx, wy), (dx, dy) = ((21.5, 6.2), (-12, 9)) if mobile else ((20, 5.4), (-11, 8.4))
+    ox, oy = (140, 282) if mobile else (142, 226)
+    tall = 120 if mobile else 128
+    peak = max((d["contributionCount"] for w in weeks for d in w["contributionDays"]), default=1) or 1
 
-    last_month = None
-    cells = []
+    def at(w, d, z=0.0):
+        return ox + w * wx + d * dx, oy + w * wy + d * dy - z
+
+    glow = svg.radial([(0, c("electricBlue"), .26), (.6, c("deepViolet"), .08), (1, c("deepViolet"), 0)])
+    mid = at(len(weeks) * .62, 3.5)
+    svg.add(f'<ellipse cx="{fmt(mid[0])}" cy="{fmt(mid[1])}" rx="{fmt(W * .46)}" ry="{fmt(H * .24)}" fill="url(#{glow})"/>')
+    path = lambda *ps: "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in ps) + "Z"  # noqa: E731
+    e = .1
+    floor, bars, last_month = [], [], None
     for wi, w in enumerate(weeks):
         d0 = w["contributionDays"][0]["date"]
         if d0[:7] != last_month and int(d0[8:]) <= 7:
-            svg.text(gx + wi * (cell + g), gy - 14, NAMES[int(d0[5:7]) - 1], role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
+            x, y = at(wi, 7.9)
+            svg.text(x - 8, y + 14, NAMES[int(d0[5:7]) - 1], role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
             last_month = d0[:7]
+        row = []
         for d in w["contributionDays"]:
-            cells.append(f'<rect x="{fmt(gx + wi * (cell + g))}" y="{fmt(gy + _weekday(d["date"]) * (cell + g))}" width="{cell}" height="{cell}" rx="3" {_fill(LEVEL[d["contributionLevel"]])}/>')
-    svg.add("<g>" + "".join(cells) + "</g>")
+            k, n, lv = _weekday(d["date"]), d["contributionCount"], LEVEL[d["contributionLevel"]]
+            floor.append(path(at(wi + e, k + e), at(wi + 1 - e, k + e), at(wi + 1 - e, k + 1 - e), at(wi + e, k + 1 - e)))
+            if n:
+                z = 7 + tall * (n / peak) ** .72
+                A, B, C_, D = (at(wi + e, k + e, z), at(wi + 1 - e, k + e, z), at(wi + 1 - e, k + 1 - e, z), at(wi + e, k + 1 - e, z))
+                b, cc, dd = at(wi + 1 - e, k + e), at(wi + 1 - e, k + 1 - e), at(wi + e, k + 1 - e)
+                row.append(f'<path class="r{lv}" d="{path(B, C_, cc, b)}"/><path class="f{lv}" d="{path(D, C_, cc, dd)}"/><path class="t{lv}" d="{path(A, B, C_, D)}"/>')
+        bars.append(row)
+    svg.add(f'<path d="{"".join(floor)}" fill="{c("deepNavy")}" stroke="{c("steel")}" stroke-width=".7"/>')
+    tops = {1: c("steel"), 2: c("deepViolet"), 3: c("electricBlue"), 4: c("iceBlue")}
+    fronts = {1: c("darkSlate"), 2: c("steel"), 3: c("deepViolet"), 4: c("electricBlue")}
+    sides = {1: c("deepNavy"), 2: c("darkSlate"), 3: c("steel"), 4: c("deepViolet")}
+    svg.css.append("".join(f".t{k}{{fill:{tops[k]}}}.f{k}{{fill:{fronts[k]}}}.r{k}{{fill:{sides[k]}}}" for k in tops)
+                   + f'.bar path{{stroke:{c("iceBlue")};stroke-opacity:.35;stroke-width:.7;stroke-linejoin:round}}')
+    # each busy week is lifted as the light passes and set down again with a little dust
+    puff = Puff(svg, DUR, 20)
+    svg.add('<g class="bar">')
+    lands = []
+    for wi, row in enumerate(bars):
+        if not row:
+            continue
+        t = .7 + 3.0 * wi / len(bars)
+        rest = "transform:translateY(0)"
+        k = keyframes(svg, [(0, rest, None), (t, rest, "out"), (t + .32, "transform:translateY(-22px)", "in"), (t + .6, rest, "out"), (t + .7, "transform:translateY(-3px)", "in"), (t + .8, rest, None), (DUR, rest, None)], DUR)
+        svg.add(f'<g class="{k}">{"".join(row)}</g>')
+        if len(row) >= 4:
+            lands.append((t + .6, *at(wi + .5, 7.1)))
+    svg.add("</g>")
+    for t, x, y in lands[-16:]:
+        puff.at(t, x, y, 10)
+    if animated:
+        band = svg.linear([(0, c("iceBlue"), 0), (.8, c("iceBlue"), .2), (1, c("iceBlue"), 0)], 0, 0, 1, 0)
+        a0, a1, b1, b0 = at(-4, 0, tall * .55), at(0, 0, tall * .55), at(0, 7), at(-4, 7)
+        sx, sy = len(weeks) * wx, len(weeks) * wy
+        k = keyframes(svg, [(0, "opacity:0;transform:translate(0,0)", None), (.5, "opacity:0;transform:translate(0,0)", None), (.8, f"opacity:1;transform:translate({fmt(sx * .04)}px,{fmt(sy * .04)}px)", "linear"),
+                            (3.8, f"opacity:1;transform:translate({fmt(sx)}px,{fmt(sy)}px)", "linear"), (4.1, f"opacity:0;transform:translate({fmt(sx * 1.05)}px,{fmt(sy * 1.05)}px)", None), (DUR, "opacity:0;transform:translate(0,0)", None)], DUR)
+        svg.add(f'<g class="smil {k}" opacity="0"><path d="{path(a0, a1, b1, b0)}" fill="url(#{band})"/></g>')
 
-    ly = gy + 7 * (cell + g) + 22
-    lsize = 22 if mobile else 18
+    # totals, on the quiet side of the slope
+    stats = [(f"{sm['total']:,}", "contributions"), (f"{sm['streak']}", "day longest streak"), (f"{sm['active_days']}", "active days"),
+             (f"{sm['active_weeks']}/{len(sm['weeks'])}", "active weeks")]
     if mobile:
-        svg.text(gx, ly + cell - 2, "LAST 26 WEEKS", role="mono", weight=400, size=lsize, fill=c("mutedSteel"))
-    step = 96 if mobile else 84
-    lx = gx + grid_w - 5 * step + 12
-    for k in range(5):
-        lo, hi = sm["bounds"].get(k, (0, 0))
-        if k == 0:
-            lab = "0"
-        elif k not in sm["bounds"]:
-            lab = "–"  # no day reached this level in the window
-        else:
-            lab = f"{lo}" if lo == hi else (f"{lo}+" if k == 4 else f"{lo}–{hi}")
-        svg.add(f'<rect x="{fmt(lx + k * step)}" y="{ly}" width="{cell}" height="{cell}" rx="3" {_fill(k)}/>')
-        svg.text(lx + k * step + cell + 6, ly + cell - 2, lab, role="mono", weight=400, size=lsize, fill=c("mutedSteel"))
-
-    keys = list(sm["months"])[-6:] if mobile else list(sm["months"])
-    by = ly + (100 if mobile else 84)
-    slot = grid_w / len(keys)
-    peak = max(sm["months"][k] for k in keys) or 1
-    t0, t1 = SCAN
-    for k, key in enumerate(keys):
-        v = sm["months"][key]
-        hgt = 4 + 96 * v / peak if v else 0  # a month without contributions draws no bar
-        x = gx + k * slot + slot * .2
-        lvl = 4 if v == peak else 3 if v >= peak * .4 else 2 if v >= peak * .1 else 1
-        if v:
-            svg.add(f'<rect x="{fmt(x)}" y="{fmt(by + 100 - hgt)}" width="{fmt(slot * .6)}" height="{fmt(hgt)}" {_fill(lvl)}/>')
-        t_read = t0 + (t1 - t0) * ((x + slot * .3 - gx) / grid_w)
-        kk = keyframes(svg, [(0, f"fill:{c('silver')}", None), (t_read - .1, f"fill:{c('silver')}", "out"), (t_read + .15, f"fill:{c('platinum')}", None),
-                             (t_read + .7, f"fill:{c('platinum')}", "drift"), (t_read + 1.4, f"fill:{c('silver')}", None), (DUR, f"fill:{c('silver')}", None)], DUR)
-        svg.text(x + slot * .3, by + 100 - hgt - 10, f"{v}", role="mono", weight=500, size=22 if mobile else 20, fill=c("silver"), anchor="middle", cls=kk or None)
-        lab = NAMES[int(key[5:7]) - 1] + (f" ’{key[2:4]}" if k in (0, len(keys) - 1) and not mobile else "") + ("*" if key in sm["partial"] else "")
-        svg.text(x + slot * .3, by + 132, lab, role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"), anchor="middle")
-    svg.text(56, H - 30, "Monthly totals · * partial month" + ("" if mobile else " · public contribution calendar"), role="mono", weight=400, size=22 if mobile else 18, fill=c("mutedSteel"))
-
-    if animated:  # the reading line and its faint wake, over calendar and bars
-        band = svg.linear([(0, c("iceBlue"), 0), (1, c("iceBlue"), 0.14)], 0, 0, 1, 0)
-        top_y, bot_y = gy - 30, by + 110
-        k = keyframes(svg, [(0, "transform:translateX(0px);opacity:0", None), (t0 - .3, "transform:translateX(0px);opacity:0", "out"),
-                            (t0, "transform:translateX(0px);opacity:1", "linear"), (t1, f"transform:translateX({fmt(grid_w)}px);opacity:1", "out"),
-                            (t1 + .4, f"transform:translateX({fmt(grid_w)}px);opacity:0", None), (DUR, f"transform:translateX({fmt(grid_w)}px);opacity:0", None)], DUR)
-        svg.add(f'<g class="smil {k}" opacity="0"><rect x="{fmt(gx - 70)}" y="{fmt(top_y)}" width="70" height="{fmt(bot_y - top_y)}" fill="url(#{band})"/>'
-                f'<line x1="{fmt(gx)}" y1="{fmt(top_y)}" x2="{fmt(gx)}" y2="{fmt(bot_y)}" stroke="{c("iceBlue")}" stroke-width="1.4" stroke-opacity=".8"/></g>')
+        cols, y0, gx, gy, ns, ls = 48, 610, 320, 98, 52, 26
+    else:
+        cols, y0, gx, gy, ns, ls = 56, 474, 250, 82, 46, 20
+    for i, (num, lab) in enumerate(stats):
+        x, y = cols + (i % 2) * gx, y0 + (i // 2) * gy
+        t = 1.0 + i * .35
+        k = keyframes(svg, [(0, f"fill:{c('platinum')}", None), (t, f"fill:{c('platinum')}", "out"), (t + .25, f"fill:{c('iceBlue')}", "drift"), (t + 1.2, f"fill:{c('platinum')}", None), (DUR, f"fill:{c('platinum')}", None)], DUR)
+        svg.text(x, y, num, role="display", weight=500, size=ns, fill=c("platinum"), ls=-1, cls=k or None)
+        svg.text(x, y + ls + 8, lab, role="mono", weight=400, size=ls, fill=c("silver"))
+    note = "Last 26 weeks shown" if mobile else sm["span"]
+    svg.text(W - (48 if mobile else 56), H - 32 if mobile else 84, note, role="mono", weight=400, size=22 if mobile else 19, fill=c("mutedSteel"), anchor="end")
     return svg

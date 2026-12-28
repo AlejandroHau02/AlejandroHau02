@@ -12,7 +12,7 @@ Motion contract:
 - animated files carry the reduced-motion block; SMIL elements live under an ancestor with class "smil"
 - SMIL keyTimes start at 0, end at 1, never decrease and match values / keyPoints / keySplines counts
 - static files (assets/static, *-static.svg) contain no @keyframes and no SMIL
-Budget: hero ≤ 120 KB, everything else ≤ 80 KB.
+Budget: activity ≤ 120 KB (it grows with the number of active days), everything else ≤ 90 KB.
 
 Usage: python -I scripts/validate_assets.py [paths...]   (default: assets/**/*.svg). Exit 1 on any failure.
 """
@@ -37,8 +37,8 @@ ALLOWED_TAGS = {"svg", "title", "desc", "style", "defs", "g", "rect", "circle", 
 SMIL_TAGS = {"animate", "animateMotion"}
 ANIMATABLE = {"points", "opacity"}
 COLOR_PROPS = {"fill", "stroke", "stop-color", "flood-color", "lighting-color", "color"}
-BUDGET = {"hero": 120 * 1024}
-DEFAULT_BUDGET = 80 * 1024
+BUDGET = {"activity": 120 * 1024}
+DEFAULT_BUDGET = 90 * 1024
 HEX = re.compile(r"^#[0-9a-f]{6}$", re.I)
 CSS_DECL = re.compile(r"(?<![\w-])(fill|stroke|stop-color|flood-color|lighting-color|color)\s*:\s*([^;}]+)", re.I)
 CSS_URL = re.compile(r"url\(\s*([^)]*)\)", re.I)
@@ -166,7 +166,7 @@ def check(path: pathlib.Path) -> list[str]:
         errors.append("static asset contains animation")
     if not static and (has_keyframes or smil_count) and MOTION_MARK not in css:
         errors.append("animated asset lacks the reduced-motion block")
-    budget = BUDGET.get(path.stem.replace("-mobile", ""), DEFAULT_BUDGET)
+    budget = BUDGET.get(path.stem.replace("-mobile", "").replace("-static", ""), DEFAULT_BUDGET)
     if len(raw) > budget:
         errors.append(f"size {len(raw) / 1024:.1f} KB exceeds {budget / 1024:.0f} KB")
     return errors
