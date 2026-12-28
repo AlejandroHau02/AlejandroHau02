@@ -3,7 +3,7 @@
 Usage:
   python -I scripts/build_assets.py
 
-The GitHub Activity plates are data-driven and are built by scripts/generate_activity.py (daily workflow).
+The cover (assets/cover) is a 3D render, see scripts/cover. The GitHub Activity plates are data-driven and are built by scripts/generate_activity.py (daily workflow).
 
 The static flavour is the resting frame of each animation; README <picture> elements serve it to visitors
 who prefer reduced motion. Builds are deterministic: running twice produces identical files.
@@ -16,18 +16,15 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from components import blueprint, flow, focus, hero, philosophy, signature, stack  # noqa: E402
+from components import flow, focus, signature, stack  # noqa: E402
 
 ROOT = HERE.parent
 OUT = {True: ROOT / "assets" / "animations", False: ROOT / "assets" / "static"}
 
 COMPONENTS = {
-    "hero": hero.build,
     "focus": focus.build,
-    "blueprint": blueprint.build,
     "flow": flow.build,
     "stack": stack.build,
-    "philosophy": philosophy.build,
     "signature": signature.build,
 }
 
@@ -40,9 +37,6 @@ def main() -> int:
             for mobile in (False, True):
                 fname = f"{name}{'-mobile' if mobile else ''}.svg"
                 pending.append((out / fname, animated, fn(mobile, animated)))
-        for mobile in (False, True):
-            fname = f"divider{'-mobile' if mobile else ''}.svg"
-            pending.append((out / fname, animated, signature.divider(mobile, animated)))
     rendered = [(path, animated, svg.render()) for path, animated, svg in pending]
     for path, animated, data in rendered:
         path.parent.mkdir(parents=True, exist_ok=True)
