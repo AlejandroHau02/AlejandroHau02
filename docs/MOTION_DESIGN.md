@@ -41,6 +41,7 @@ kept when a loop is shortened. Every asset loops; nothing plays once.
 |---|---|---|---|
 | T1 | **Cover** | 9.8 s | 0.6–4.8 s fifteen gentle blows (3 · 5 · 7) with dust and falling chips · 4.95–5.8 s the last shell turns to particles and frees the polished cube · the same dust draws square and compass · 7.75–9.4 s the cube turns to dust and the rough stone forms again |
 | T3 | **Focus roll** | 2.2 s per term (7 terms) | 1.6 s hold + 0.6 s settle; the cube turns course by course |
+| T2 | **Featured project** | 7 s | Two stones lift apart (0.5–1.3 s) and are set on the same base (2.0 and 2.45 s) with dust |
 | T2 | **Stack** | 8 s | The wall opens (0.5 s) and settles from the foundation up (1.7–3.5 s) with dust · a light crosses it · hold |
 | T2 | **How I build** | 8 s | Request through the nodes, async branch to AI and back, over a steady trickle on every link |
 | T3 | **Activity** | 7 s | A light crosses the year and lifts each busy week; heights never change |

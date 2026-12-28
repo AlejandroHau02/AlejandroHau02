@@ -14,6 +14,15 @@ I design and build software systems end to end, from data models and APIs to AI 
   <img src="assets/animations/focus.svg" width="100%" alt="Focus: system architecture, backend development, conversational AI, multitenant SaaS, infrastructure and automation, developer tooling, AI-assisted development.">
 </picture>
 
+<a href="https://github.com/AlejandroHau02/SYNCODE">
+<picture>
+  <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/static/project-mobile.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/project.svg">
+  <source media="(max-width: 767px)" srcset="assets/animations/project-mobile.svg">
+  <img src="assets/animations/project.svg" width="100%" alt="Featured project, SYNCODE: one engineering standard for Claude Code and Codex, installed safely from a desktop app. Python, Rust and Tauri.">
+</picture>
+</a>
+
 <picture>
   <source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/static/stack-mobile.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/static/stack.svg">

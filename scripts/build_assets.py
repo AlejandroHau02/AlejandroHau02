@@ -16,7 +16,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from components import flow, focus, signature, stack  # noqa: E402
+from components import flow, focus, project, signature, stack  # noqa: E402
 
 ROOT = HERE.parent
 OUT = {True: ROOT / "assets" / "animations", False: ROOT / "assets" / "static"}
@@ -25,6 +25,7 @@ COMPONENTS = {
     "focus": focus.build,
     "flow": flow.build,
     "stack": stack.build,
+    "project": project.build,
     "signature": signature.build,
 }
 

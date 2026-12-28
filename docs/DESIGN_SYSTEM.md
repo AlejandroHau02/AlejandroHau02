@@ -96,12 +96,13 @@ diff and run `python -I scripts/validate_assets.py` and `python -I scripts/check
 |---|---|---|
 | Cover | `assets/cover/cover[-mobile][-static].webp` | 3D render built by `scripts/cover/build.py`: rough stone, fifteen blows (3 · 5 · 7), polished cube, square and compass |
 | Focus roll | `focus[-mobile].svg` | 7 terms; the finished stone makes a quarter turn with each change |
+| Featured project | `project[-mobile].svg` | Two stones set on one base; links to the repository |
 | Stack | `stack[-mobile].svg` | Wall of cut stone, foundation first; the full list is in the alt text |
 | How I build | `flow[-mobile].svg` | Labelled lanes, arrows, observability rail |
 | GitHub activity | `activity[-mobile][-static].svg` on the `metrics` branch | One block per day, height = contributions; generated daily (`scripts/generate_activity.py`, see `docs/AUTOMATION.md`) |
 | Contact | `signature[-mobile].svg` | Monogram and e-mail; the plate links to `mailto:` |
 
-Page rhythm: cover → one line of text → focus → stack → how I build → activity → contact. Each plate carries its own title
+Page rhythm: cover → one line of text → focus → featured project → stack → how I build → activity → contact. Each plate carries its own title
 (`scripts/lib/plate.py`), so the README has no headings and very little text.
 
 ## 8. Accessibility and content rules
